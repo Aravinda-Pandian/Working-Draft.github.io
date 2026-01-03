@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Draft</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: #000000;
+            color: #f8f8f6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(248, 248, 246, 0.02) 2px, rgba(248, 248, 246, 0.02) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(248, 248, 246, 0.02) 2px, rgba(248, 248, 246, 0.02) 4px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 1;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle, rgba(248, 248, 246, 0.01) 1px, transparent 1px),
+                radial-gradient(circle, rgba(248, 248, 246, 0.01) 1px, transparent 1px);
+            background-size: 3px 3px, 5px 5px;
+            background-position: 0 0, 2px 2px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 1;
+            animation: grain 8s steps(10) infinite;
+        }
+        
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -10%); }
+            20% { transform: translate(-15%, 5%); }
+            30% { transform: translate(7%, -25%); }
+            40% { transform: translate(-5%, 25%); }
+            50% { transform: translate(-15%, 10%); }
+            60% { transform: translate(15%, 0%); }
+            70% { transform: translate(0%, 15%); }
+            80% { transform: translate(3%, 10%); }
+            90% { transform: translate(-10%, 5%); }
+        }
+        
+        .grain-overlay {
+            display: none;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+        }
+
+        .cursor svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 2px rgba(184, 149, 106, 0.5));
+        }
+
+        /* Cursor Trail Particles */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.6;
+            animation: fadeOut 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+
+        /* Illumination Effect */
+        .illuminated {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Menu Button */
+        .menu-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 0.08em;
+            background: none;
+            border: none;
+            color: #f8f8f6;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            opacity: 0.6;
+        }
+
+        /* Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 999;
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .menu-overlay.active {
+            left: 0;
+        }
+
+        .menu-content {
+            padding: 6rem 0 0 4rem;
+            width: 100%;
+        }
+
+        .menu-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: #f8f8f6;
+            font-weight: 300;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-close:hover {
+            opacity: 0.6;
+        }
+
+        .menu-items {
+            list-style: none;
+        }
+
+        .menu-items li {
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        .menu-items li:nth-child(1) { animation-delay: 0.1s; }
+        .menu-items li:nth-child(2) { animation-delay: 0.15s; }
+        .menu-items li:nth-child(3) { animation-delay: 0.2s; }
+        .menu-items li:nth-child(4) { animation-delay: 0.25s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .menu-items a {
+            font-size: 2.5rem;
+            font-weight: 400;
+            color: #f8f8f6;
+            text-decoration: none;
+            position: relative;
+            display: inline-block;
+            transition: opacity 0.3s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .menu-items a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #f8f8f6;
+            transition: width 0.4s ease;
+        }
+
+        .menu-items a:hover::after {
+            width: 100%;
+        }
+
+        .menu-items a:hover {
+            opacity: 0.8;
+        }
+
+        /* Homepage */
+        .homepage {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .site-title {
+            font-size: 5.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .site-tagline {
+            font-size: 1.6rem;
+            font-weight: 300;
+            margin-bottom: 4rem;
+            opacity: 0.7;
+            letter-spacing: 0.03em;
+        }
+
+        .site-description {
+            max-width: 720px;
+            font-size: 1.2rem;
+            line-height: 2;
+            font-weight: 400;
+            opacity: 0.85;
+            letter-spacing: 0.01em;
+        }
+
+        /* Category Pages */
+        .category-page {
+            display: none;
+            padding: 8rem 4rem 4rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .category-page.active {
+            display: block;
+        }
+
+        .category-title {
+            font-size: 3.5rem;
+            font-weight: 400;
+            font-style: italic;
+            margin-bottom: 3rem;
+            letter-spacing: 0.01em;
+        }
+
+        .work-list {
+            list-style: none;
+        }
+
+        .work-item {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(248, 248, 246, 0.1);
+        }
+
+        .work-item:last-child {
+            border-bottom: none;
+        }
+
+        .work-title {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.01em;
+        }
+
+        .work-title a {
+            color: #f8f8f6;
+            text-decoration: none;
+            position: relative;
+            transition: opacity 0.3s ease;
+        }
+
+        .work-title a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #f8f8f6;
+            transition: width 0.4s ease;
+        }
+
+        .work-title a:hover::after {
+            width: 100%;
+        }
+
+        .work-meta {
+            font-size: 0.95rem;
+            opacity: 0.5;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+        }
+
+        .work-description {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            opacity: 0.75;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: #f8f8f6;
+            text-decoration: none;
+            font-size: 1rem;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .back-link:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+
+            .cursor {
+                display: none;
+            }
+
+            .site-title {
+                font-size: 3rem;
+            }
+
+            .menu-items a {
+                font-size: 1.8rem;
+            }
+
+            .category-page {
+                padding: 6rem 2rem 2rem;
+            }
+
+            .menu-content {
+                padding: 6rem 0 0 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 3L10.07 19.97L12.58 12.58L19.97 10.07L3 3Z" fill="#f8f8f6" stroke="#f8f8f6" stroke-width="1.5"/>
+        </svg>
+    </div>
+
+
+
+    <!-- Menu Button -->
+    <button class="menu-btn illuminated" onclick="openMenu()">menu</button>
+
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenuOnOverlay(event)">
+        <button class="menu-close illuminated" onclick="closeMenu()">×</button>
+        <div class="menu-content">
+            <ul class="menu-items">
+                <li><a href="#" class="illuminated" onclick="navigateTo('work'); return false;">Work</a></li>
+                <li><a href="#" class="illuminated" onclick="navigateTo('essays'); return false;">Essays</a></li>
+                <li><a href="#" class="illuminated" onclick="navigateTo('other-writing'); return false;">& Other Writing</a></li>
+                <li><a href="#" class="illuminated" onclick="navigateTo('about'); return false;">About</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Homepage -->
+    <div class="homepage" id="homepage">
+        <h1 class="site-title illuminated">Working Draft</h1>
+        <p class="site-tagline illuminated">Notes toward understanding</p>
+        <p class="site-description illuminated">
+            <strong>I work at the intersection of public health, data analysis, and institutional design, focusing on how systems shape health, welfare, and human outcomes.</strong>
+            <br><br>
+            This is a space for thinking in public. The work here spans essays, code, and fiction, with a common concern for how institutions shape health, welfare, and human outcomes. Some pieces are analytical, others exploratory; all are provisional. The aim is not to arrive at final answers, but to clarify questions, test ideas against evidence and experience, and revise them as needed. What appears here is a record of work in progress—written with care, open to correction, and grounded in the belief that understanding is built iteratively.
+        </p>
+    </div>
+
+    <!-- Category Pages -->
+    <div class="category-page" id="work-page">
+        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
+        <h2 class="category-title illuminated">Work</h2>
+        
+        <!-- Focus Areas -->
+        <div style="margin-bottom: 4rem;">
+            <p class="illuminated" style="font-size: 1.1rem; opacity: 0.6; letter-spacing: 0.05em;">
+                Public Health · Health Systems · Data Analysis · Institutions
+            </p>
+        </div>
+
+        <!-- Sub-navigation -->
+        <div style="margin-bottom: 3rem; display: flex; gap: 2rem; flex-wrap: wrap;">
+            <a href="#" class="illuminated" onclick="showWorkSection('public-health'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Public Health</a>
+            <a href="#" class="illuminated" onclick="showWorkSection('policy'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Policy & Institutions</a>
+            <a href="#" class="illuminated" onclick="showWorkSection('data-code'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Data & Code</a>
+        </div>
+
+        <!-- Public Health Section -->
+        <div id="work-public-health" class="work-section">
+            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Public Health</h3>
+            <ul class="work-list">
+                <li class="work-item">
+                    <h4 class="work-title"><a href="#" class="illuminated">Heat Exposure and Labour Productivity in India</a></h4>
+                    <p class="work-meta illuminated">2024 · R, NFHS, data visualisation</p>
+                    <p class="work-description illuminated">Analysis of NFHS and temperature data to explore relationships between heat exposure and health outcomes among informal workers.</p>
+                </li>
+                <!-- Add more projects here -->
+            </ul>
+        </div>
+
+        <!-- Policy & Institutions Section -->
+        <div id="work-policy" class="work-section" style="display: none;">
+            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Policy & Institutions</h3>
+            <ul class="work-list">
+                <li class="work-item">
+                    <h4 class="work-title"><a href="#" class="illuminated">Policy Brief Title</a></h4>
+                    <p class="work-meta illuminated">2024 · Policy Brief</p>
+                    <p class="work-description illuminated">Evidence-based analysis with clear recommendations on institutional design and policy interventions.</p>
+                </li>
+                <!-- Add more policy work here -->
+            </ul>
+        </div>
+
+        <!-- Data & Code Section -->
+        <div id="work-data-code" class="work-section" style="display: none;">
+            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Data & Code</h3>
+            <ul class="work-list">
+                <li class="work-item">
+                    <h4 class="work-title"><a href="#" class="illuminated">GitHub Repository / Analysis</a></h4>
+                    <p class="work-meta illuminated">2024 · R, GitHub</p>
+                    <p class="work-description illuminated">Code repositories, notebooks, and visualizations demonstrating analytical capabilities.</p>
+                </li>
+                <!-- Add more code projects here -->
+            </ul>
+        </div>
+    </div>
+
+    <div class="category-page" id="essays-page">
+        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
+        <h2 class="category-title illuminated">Essays</h2>
+        <ul class="work-list">
+            <li class="work-item">
+                <h3 class="work-title"><a href="#" class="illuminated">Essay Title</a></h3>
+                <p class="work-meta illuminated">Date</p>
+                <p class="work-description illuminated">Analytical essay on public health, policy, or institutional design.</p>
+            </li>
+            <!-- Add more essays here -->
+        </ul>
+    </div>
+
+    <div class="category-page" id="other-writing-page">
+        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
+        <h2 class="category-title illuminated">& Other Writing</h2>
+        
+        <!-- Other Writing Categories -->
+        <div style="margin-bottom: 3rem; display: flex; gap: 2rem; flex-wrap: wrap;">
+            <a href="#" class="illuminated" onclick="showOtherCategory('film'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Film Criticism</a>
+            <a href="#" class="illuminated" onclick="showOtherCategory('fiction'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Fiction</a>
+            <a href="#" class="illuminated" onclick="showOtherCategory('philosophy'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Philosophy</a>
+        </div>
+
+        <!-- Film Criticism -->
+        <div id="other-film" class="other-category">
+            <ul class="work-list">
+                <li class="work-item">
+                    <h3 class="work-title"><a href="#" class="illuminated">Film Review Title</a></h3>
+                    <p class="work-meta illuminated">Date</p>
+                    <p class="work-description illuminated">Brief description or excerpt from the review.</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Fiction -->
+        <div id="other-fiction" class="other-category" style="display: none;">
+            <ul class="work-list">
+                <li class="work-item">
+                    <h3 class="work-title"><a href="#" class="illuminated">Story Title</a></h3>
+                    <p class="work-meta illuminated">Date</p>
+                    <p class="work-description illuminated">Brief description or excerpt from the story.</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Philosophy -->
+        <div id="other-philosophy" class="other-category" style="display: none;">
+            <ul class="work-list">
+                <li class="work-item">
+                    <h3 class="work-title"><a href="#" class="illuminated">Essay Title</a></h3>
+                    <p class="work-meta illuminated">Date</p>
+                    <p class="work-description illuminated">Exploratory notes and philosophical reflections.</p>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="category-page" id="about-page">
+        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
+        <h2 class="category-title illuminated">About</h2>
+        <div style="line-height: 1.9; opacity: 0.85; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.01em;">
+            <p class="illuminated" style="margin-bottom: 2rem;">
+                [Your 3-4 sentence professional bio will go here. Include your background, current focus, and what drives your work.]
+            </p>
+            
+            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Skills & Tools</h3>
+            <p class="illuminated" style="margin-bottom: 2rem;">
+                R · Statistics · Data Analysis · Public Health Research · Policy Analysis · Data Visualization
+            </p>
+            
+            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Core Interests</h3>
+            <p class="illuminated" style="margin-bottom: 2rem;">
+                Health systems · Climate-health intersections · Institutional design · Welfare policy · Cognition and decision-making
+            </p>
+            
+            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Contact</h3>
+            <p class="illuminated">
+                [Your email] · [LinkedIn/GitHub if applicable]
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Cursor tracking - precise movement
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let lastMouseX = 0, lastMouseY = 0;
+        let isMoving = false;
+        let moveTimeout;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Update cursor position immediately (precise)
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+            
+            // Detect movement
+            if (Math.abs(mouseX - lastMouseX) > 1 || Math.abs(mouseY - lastMouseY) > 1) {
+                isMoving = true;
+                clearTimeout(moveTimeout);
+                moveTimeout = setTimeout(() => {
+                    isMoving = false;
+                }, 50);
+            }
+            
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+        });
+
+        // Particle trail - only when moving
+        let particleCount = 0;
+        const maxParticles = 0; // Disabled particles
+
+        // Illumination effect - more intense
+        const illuminatedElements = document.querySelectorAll('.illuminated');
+        
+        document.addEventListener('mousemove', (e) => {
+            illuminatedElements.forEach(element => {
+                const rect = element.getBoundingClientRect();
+                const elementCenterX = rect.left + rect.width / 2;
+                const elementCenterY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(e.clientX - elementCenterX, 2) + 
+                    Math.pow(e.clientY - elementCenterY, 2)
+                );
+                
+                const maxDistance = 200;
+                
+                if (distance < maxDistance) {
+                    const intensity = 1 - (distance / maxDistance);
+                    
+                    // Calculate color based on intensity - more dramatic shift
+                    const deepRed = { r: 139, g: 64, b: 73 };
+                    const mutedGold = { r: 184, g: 149, b: 106 };
+                    const pearl = { r: 248, g: 248, b: 246 };
+                    
+                    const r = Math.round(pearl.r + (deepRed.r - pearl.r) * intensity * 0.5 + (mutedGold.r - pearl.r) * intensity * 0.4);
+                    const g = Math.round(pearl.g + (deepRed.g - pearl.g) * intensity * 0.5 + (mutedGold.g - pearl.g) * intensity * 0.4);
+                    const b = Math.round(pearl.b + (deepRed.b - pearl.b) * intensity * 0.5 + (mutedGold.b - pearl.b) * intensity * 0.4);
+                    
+                    element.style.color = `rgb(${r}, ${g}, ${b})`;
+                    element.style.textShadow = `
+                        0 0 ${30 * intensity}px rgba(139, 64, 73, ${0.6 * intensity}),
+                        0 0 ${50 * intensity}px rgba(184, 149, 106, ${0.5 * intensity}),
+                        0 0 ${80 * intensity}px rgba(184, 149, 106, ${0.3 * intensity})
+                    `;
+                } else {
+                    element.style.color = '#f8f8f6';
+                    element.style.textShadow = 'none';
+                }
+            });
+        });
+
+        // Work section navigation
+        function showWorkSection(section) {
+            const sections = document.querySelectorAll('.work-section');
+            sections.forEach(s => s.style.display = 'none');
+            document.getElementById('work-' + section).style.display = 'block';
+        }
+
+        // Other Writing category navigation
+        function showOtherCategory(category) {
+            const categories = document.querySelectorAll('.other-category');
+            categories.forEach(c => c.style.display = 'none');
+            document.getElementById('other-' + category).style.display = 'block';
+        }
+
+        // Menu functions
+        function openMenu() {
+            document.getElementById('menuOverlay').classList.add('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('menuOverlay').classList.remove('active');
+        }
+
+        function closeMenuOnOverlay(event) {
+            if (event.target.id === 'menuOverlay') {
+                closeMenu();
+            }
+        }
+
+        function navigateTo(category) {
+            closeMenu();
+            document.getElementById('homepage').style.display = 'none';
+            
+            const pages = document.querySelectorAll('.category-page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            setTimeout(() => {
+                document.getElementById(category + '-page').classList.add('active');
+                window.scrollTo(0, 0);
+            }, 400);
+        }
+
+        function navigateHome() {
+            const pages = document.querySelectorAll('.category-page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            document.getElementById('homepage').style.display = 'flex';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
