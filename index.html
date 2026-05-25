@@ -1,689 +1,1140 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Working Draft</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Cormorant Garamond', serif;
-            background: #000000;
-            color: #f8f8f6;
-            min-height: 100vh;
-            overflow-x: hidden;
-            cursor: none;
-            position: relative;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: 
-                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(248, 248, 246, 0.02) 2px, rgba(248, 248, 246, 0.02) 4px),
-                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(248, 248, 246, 0.02) 2px, rgba(248, 248, 246, 0.02) 4px);
-            pointer-events: none;
-            z-index: 1;
-            opacity: 1;
-        }
-        
-        body::after {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle, rgba(248, 248, 246, 0.01) 1px, transparent 1px),
-                radial-gradient(circle, rgba(248, 248, 246, 0.01) 1px, transparent 1px);
-            background-size: 3px 3px, 5px 5px;
-            background-position: 0 0, 2px 2px;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 1;
-            animation: grain 8s steps(10) infinite;
-        }
-        
-        @keyframes grain {
-            0%, 100% { transform: translate(0, 0); }
-            10% { transform: translate(-5%, -10%); }
-            20% { transform: translate(-15%, 5%); }
-            30% { transform: translate(7%, -25%); }
-            40% { transform: translate(-5%, 25%); }
-            50% { transform: translate(-15%, 10%); }
-            60% { transform: translate(15%, 0%); }
-            70% { transform: translate(0%, 15%); }
-            80% { transform: translate(3%, 10%); }
-            90% { transform: translate(-10%, 5%); }
-        }
-        
-        .grain-overlay {
-            display: none;
-        }
-
-        body > * {
-            position: relative;
-            z-index: 2;
-        }
-
-        /* Custom Cursor */
-        .cursor {
-            position: fixed;
-            width: 20px;
-            height: 20px;
-            pointer-events: none;
-            z-index: 10000;
-            mix-blend-mode: difference;
-        }
-
-        .cursor svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 2px rgba(184, 149, 106, 0.5));
-        }
-
-        /* Cursor Trail Particles */
-        .particle {
-            position: fixed;
-            width: 3px;
-            height: 3px;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.6;
-            animation: fadeOut 0.8s ease-out forwards;
-        }
-
-        @keyframes fadeOut {
-            to {
-                opacity: 0;
-                transform: scale(0.5);
-            }
-        }
-
-        /* Illumination Effect */
-        .illuminated {
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        /* Menu Button */
-        .menu-btn {
-            position: fixed;
-            top: 2rem;
-            left: 2rem;
-            font-size: 1rem;
-            font-weight: 300;
-            letter-spacing: 0.08em;
-            background: none;
-            border: none;
-            color: #f8f8f6;
-            z-index: 1000;
-            transition: opacity 0.3s ease;
-        }
-
-        .menu-btn:hover {
-            opacity: 0.6;
-        }
-
-        /* Menu Overlay */
-        .menu-overlay {
-            position: fixed;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.98);
-            z-index: 999;
-            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .menu-overlay.active {
-            left: 0;
-        }
-
-        .menu-content {
-            padding: 6rem 0 0 4rem;
-            width: 100%;
-        }
-
-        .menu-close {
-            position: absolute;
-            top: 2rem;
-            right: 2rem;
-            font-size: 1.5rem;
-            background: none;
-            border: none;
-            color: #f8f8f6;
-            font-weight: 300;
-            transition: opacity 0.3s ease;
-        }
-
-        .menu-close:hover {
-            opacity: 0.6;
-        }
-
-        .menu-items {
-            list-style: none;
-        }
-
-        .menu-items li {
-            margin-bottom: 1.5rem;
-            opacity: 0;
-            transform: translateX(-20px);
-            animation: slideIn 0.4s ease forwards;
-        }
-
-        .menu-items li:nth-child(1) { animation-delay: 0.1s; }
-        .menu-items li:nth-child(2) { animation-delay: 0.15s; }
-        .menu-items li:nth-child(3) { animation-delay: 0.2s; }
-        .menu-items li:nth-child(4) { animation-delay: 0.25s; }
-
-        @keyframes slideIn {
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .menu-items a {
-            font-size: 2.5rem;
-            font-weight: 400;
-            color: #f8f8f6;
-            text-decoration: none;
-            position: relative;
-            display: inline-block;
-            transition: opacity 0.3s ease;
-            letter-spacing: 0.02em;
-        }
-
-        .menu-items a::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: #f8f8f6;
-            transition: width 0.4s ease;
-        }
-
-        .menu-items a:hover::after {
-            width: 100%;
-        }
-
-        .menu-items a:hover {
-            opacity: 0.8;
-        }
-
-        /* Homepage */
-        .homepage {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 2rem;
-            text-align: center;
-        }
-
-        .site-title {
-            font-size: 5.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            letter-spacing: -0.01em;
-        }
-
-        .site-tagline {
-            font-size: 1.6rem;
-            font-weight: 300;
-            margin-bottom: 4rem;
-            opacity: 0.7;
-            letter-spacing: 0.03em;
-        }
-
-        .site-description {
-            max-width: 720px;
-            font-size: 1.2rem;
-            line-height: 2;
-            font-weight: 400;
-            opacity: 0.85;
-            letter-spacing: 0.01em;
-        }
-
-        /* Category Pages */
-        .category-page {
-            display: none;
-            padding: 8rem 4rem 4rem;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .category-page.active {
-            display: block;
-        }
-
-        .category-title {
-            font-size: 3.5rem;
-            font-weight: 400;
-            font-style: italic;
-            margin-bottom: 3rem;
-            letter-spacing: 0.01em;
-        }
-
-        .work-list {
-            list-style: none;
-        }
-
-        .work-item {
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid rgba(248, 248, 246, 0.1);
-        }
-
-        .work-item:last-child {
-            border-bottom: none;
-        }
-
-        .work-title {
-            font-size: 1.6rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-            letter-spacing: 0.01em;
-        }
-
-        .work-title a {
-            color: #f8f8f6;
-            text-decoration: none;
-            position: relative;
-            transition: opacity 0.3s ease;
-        }
-
-        .work-title a::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: #f8f8f6;
-            transition: width 0.4s ease;
-        }
-
-        .work-title a:hover::after {
-            width: 100%;
-        }
-
-        .work-meta {
-            font-size: 0.95rem;
-            opacity: 0.5;
-            margin-bottom: 0.75rem;
-            letter-spacing: 0.02em;
-        }
-
-        .work-description {
-            font-size: 1.05rem;
-            line-height: 1.8;
-            opacity: 0.75;
-            font-weight: 400;
-            letter-spacing: 0.01em;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 2rem;
-            color: #f8f8f6;
-            text-decoration: none;
-            font-size: 1rem;
-            opacity: 0.6;
-            transition: opacity 0.3s ease;
-            letter-spacing: 0.02em;
-        }
-
-        .back-link:hover {
-            opacity: 1;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                cursor: auto;
-            }
-
-            .cursor {
-                display: none;
-            }
-
-            .site-title {
-                font-size: 3rem;
-            }
-
-            .menu-items a {
-                font-size: 1.8rem;
-            }
-
-            .category-page {
-                padding: 6rem 2rem 2rem;
-            }
-
-            .menu-content {
-                padding: 6rem 0 0 2rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working Draft</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cormorant Garamond',serif;background:#000;color:#f8f8f6;min-height:100vh;overflow-x:hidden;cursor:none}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(248,248,246,.02) 2px,rgba(248,248,246,.02) 4px),repeating-linear-gradient(90deg,transparent,transparent 2px,rgba(248,248,246,.02) 2px,rgba(248,248,246,.02) 4px);pointer-events:none;z-index:1}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:radial-gradient(circle,rgba(248,248,246,.01) 1px,transparent 1px),radial-gradient(circle,rgba(248,248,246,.01) 1px,transparent 1px);background-size:3px 3px,5px 5px;pointer-events:none;z-index:1;animation:grain 8s steps(10) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}10%{transform:translate(-5%,-10%)}20%{transform:translate(-15%,5%)}30%{transform:translate(7%,-25%)}40%{transform:translate(-5%,25%)}50%{transform:translate(-15%,10%)}60%{transform:translate(15%,0%)}70%{transform:translate(0%,15%)}80%{transform:translate(3%,10%)}90%{transform:translate(-10%,5%)}}
+body>*{position:relative;z-index:2}
+button{cursor:pointer}input{cursor:text}a{cursor:pointer}
+.cursor{position:fixed;width:20px;height:20px;pointer-events:none;z-index:10000;mix-blend-mode:difference}
+.cursor svg{width:100%;height:100%;filter:drop-shadow(0 0 2px rgba(184,149,106,.5))}
+.particle{position:fixed;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:9999;opacity:.6;animation:fadeOut .8s ease-out forwards}
+@keyframes fadeOut{to{opacity:0;transform:scale(.5)}}
+.menu-btn{position:fixed;top:2rem;left:2rem;font-size:1rem;font-weight:300;letter-spacing:.08em;background:none;border:none;color:#f8f8f6;z-index:1000;transition:opacity .3s;font-family:'Cormorant Garamond',serif;cursor:pointer}
+.menu-btn:hover{opacity:.6}
+.menu-overlay{position:fixed;top:0;left:-100%;width:100%;height:100%;background:rgba(0,0,0,.98);z-index:999;transition:left .4s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+.menu-overlay.active{left:0}
+.menu-content{padding:6rem 0 4rem 4rem}
+.menu-close{position:absolute;top:2rem;right:2rem;font-size:1.5rem;background:none;border:none;color:#f8f8f6;font-weight:300;cursor:pointer;font-family:'Cormorant Garamond',serif;transition:opacity .3s}
+.menu-close:hover{opacity:.6}
+.menu-items{list-style:none}
+.menu-items li{margin-bottom:1.5rem;opacity:0;transform:translateX(-20px);animation:slideIn .4s ease forwards}
+.menu-items li:nth-child(1){animation-delay:.1s}.menu-items li:nth-child(2){animation-delay:.15s}.menu-items li:nth-child(3){animation-delay:.2s}.menu-items li:nth-child(4){animation-delay:.25s}.menu-items li:nth-child(5){animation-delay:.3s}
+@keyframes slideIn{to{opacity:1;transform:translateX(0)}}
+.menu-items a{font-size:2.5rem;font-weight:400;color:#f8f8f6;text-decoration:none;position:relative;display:inline-block;transition:opacity .3s;letter-spacing:.02em;font-family:'Cormorant Garamond',serif}
+.menu-items a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:#f8f8f6;transition:width .4s}
+.menu-items a:hover::after{width:100%}
+.menu-items a:hover{opacity:.8}
+.homepage{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;padding:2rem;text-align:center}
+.site-title{font-size:5.5rem;font-weight:700;margin-bottom:1.5rem;letter-spacing:-.01em}
+.site-tagline{font-size:1.6rem;font-weight:300;margin-bottom:4rem;opacity:.7;letter-spacing:.03em}
+.site-description{max-width:720px;font-size:1.2rem;line-height:2;font-weight:400;opacity:.85}
+.cat-page{display:none;padding:8rem 4rem 4rem;max-width:900px;margin:0 auto}
+.cat-page.active{display:block}
+.cat-title{font-size:3.5rem;font-weight:400;font-style:italic;margin-bottom:3rem}
+.work-list{list-style:none}
+.work-item{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid rgba(248,248,246,.1)}
+.work-item:last-child{border-bottom:none}
+.work-title{font-size:1.6rem;font-weight:500;margin-bottom:.5rem}
+.work-title a{color:#f8f8f6;text-decoration:none;position:relative;transition:opacity .3s}
+.work-title a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:#f8f8f6;transition:width .4s}
+.work-title a:hover::after{width:100%}
+.work-meta{font-size:.95rem;opacity:.5;margin-bottom:.75rem;letter-spacing:.02em}
+.work-desc{font-size:1.05rem;line-height:1.8;opacity:.75}
+.back-link{display:inline-block;margin-bottom:2rem;color:#f8f8f6;text-decoration:none;font-size:1rem;opacity:.6;transition:opacity .3s;letter-spacing:.02em}
+.back-link:hover{opacity:1}
+/* PASSWORD */
+.pw-gate{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;pointer-events:all}
+.pw-gate.hidden{display:none}
+.pw-label{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;opacity:.35}
+.pw-input{background:none;border:none;border-bottom:1px solid rgba(248,248,246,.25);color:#f8f8f6;font-family:'Cormorant Garamond',serif;font-size:1.4rem;letter-spacing:.12em;text-align:center;padding:.5rem 1rem;outline:none;width:240px;transition:border-color .3s;cursor:text}
+.pw-input:focus{border-color:rgba(248,248,246,.6)}
+.pw-error{font-size:.8rem;opacity:0;color:rgba(248,248,246,.4);font-style:italic;height:1rem;transition:opacity .3s}
+.pw-error.show{opacity:1}
+.pw-btn{font-family:'Cormorant Garamond',serif;font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;background:none;border:1px solid rgba(248,248,246,.2);color:#f8f8f6;padding:.5rem 2rem;cursor:pointer;opacity:.6;transition:opacity .3s,border-color .3s}
+.pw-btn:hover{opacity:1;border-color:rgba(248,248,246,.5)}
+/* SW PAGE */
+#sw-page{display:none;padding:5rem 3rem 6rem;max-width:1300px;margin:0 auto}
+#sw-page.active{display:block}
+.sw-header{margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid rgba(248,248,246,.1)}
+.sw-header-top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.sw-title{font-size:3rem;font-weight:400;font-style:italic;line-height:1}
+.sw-motto{font-size:.82rem;letter-spacing:.04em;opacity:.3;font-style:italic;max-width:480px;text-align:right;line-height:1.9}
+.sw-tabs{display:flex;gap:0;border-bottom:1px solid rgba(248,248,246,.1);margin-bottom:3rem;flex-wrap:wrap}
+.sw-tab{font-family:'Cormorant Garamond',serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#f8f8f6;background:none;border:none;padding:.7rem 1.3rem .7rem 0;opacity:.3;cursor:pointer;transition:opacity .3s;position:relative}
+.sw-tab::after{content:'';position:absolute;bottom:-1px;left:0;width:0;height:1px;background:#f8f8f6;transition:width .35s}
+.sw-tab:hover{opacity:.6}
+.sw-tab.active{opacity:1}
+.sw-tab.active::after{width:calc(100% - 1.3rem)}
+.sw-panel{display:none}
+.sw-panel.active{display:block}
+.sw-slabel{font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;opacity:.28;margin-bottom:1rem;display:block}
+.g{display:grid;gap:1.5px;background:rgba(248,248,246,.07)}
+.g2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.gc{background:#000;padding:1.5rem 1.8rem}
+.sw-phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1.5px;background:rgba(248,248,246,.07);margin-bottom:3rem}
+.sw-phase{background:#000;padding:1.3rem 1.6rem;position:relative}
+.sw-phase-age{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;opacity:.27;margin-bottom:.35rem}
+.sw-phase-name{font-size:1.03rem;font-weight:600;margin-bottom:.3rem}
+.sw-phase-goal{font-size:.83rem;opacity:.43;font-style:italic;line-height:1.5}
+.sw-phase.now{background:rgba(248,248,246,.04)}
+.sw-phase.now::after{content:'NOW';position:absolute;top:.9rem;right:1rem;font-size:.58rem;letter-spacing:.15em;opacity:.27}
+.sw-layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1.5px;background:rgba(248,248,246,.07);margin-bottom:3rem}
+.sw-layer{background:#000;padding:1.4rem 1.6rem}
+.sw-layer-name{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.27;margin-bottom:.5rem}
+.sw-layer-purpose{font-size:.98rem;font-weight:500;margin-bottom:.35rem}
+.sw-layer-risk{font-size:.82rem;opacity:.3;font-style:italic}
+.sw-pillars{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.5px;background:rgba(248,248,246,.07)}
+.sw-pillar{background:#000;padding:1.8rem 2rem}
+.sw-pnum{font-size:.58rem;letter-spacing:.18em;opacity:.2;text-transform:uppercase;margin-bottom:.3rem}
+.sw-ptitle{font-size:1.18rem;font-weight:600;margin-bottom:.4rem}
+.sw-pgoal{font-size:.86rem;opacity:.4;font-style:italic;margin-bottom:1.1rem;line-height:1.55}
+.sw-tags{display:flex;flex-wrap:wrap;gap:.32rem}
+.sw-tag{font-size:.7rem;padding:.16rem .52rem;border:1px solid rgba(248,248,246,.13);opacity:.65;letter-spacing:.02em}
+.sw-rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:2.5rem}
+.sw-dtitle{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.33;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid rgba(248,248,246,.08)}
+.sw-bklist{list-style:none}
+.sw-book{padding:.37rem 0;border-bottom:1px solid rgba(248,248,246,.04);display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.sw-btitle{font-size:.87rem;font-style:italic;opacity:.7}
+.sw-bauth{font-size:.69rem;opacity:.27;flex-shrink:0}
+.sw-book.star .sw-btitle{opacity:.95}
+.sw-book.star .sw-btitle::after{content:' ★';font-size:.6rem;opacity:.42;font-style:normal}
+.sw-subtabs{display:flex;gap:1.4rem;margin-bottom:2rem;flex-wrap:wrap;padding-bottom:.4rem;border-bottom:1px solid rgba(248,248,246,.06)}
+.sw-stab{font-family:'Cormorant Garamond',serif;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:#f8f8f6;background:none;border:none;opacity:.27;cursor:pointer;transition:opacity .3s;padding-bottom:.25rem}
+.sw-stab:hover{opacity:.55}
+.sw-stab.active{opacity:1;border-bottom:1px solid rgba(248,248,246,.38)}
+.sw-spanel{display:none}
+.sw-spanel.active{display:block}
+.sw-prog-wrap{margin-bottom:2.5rem}
+.sw-prog-label{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;opacity:.25;margin-bottom:.45rem;display:flex;justify-content:space-between}
+.sw-prog-bar{height:1px;background:rgba(248,248,246,.07)}
+.sw-prog-fill{height:100%;background:rgba(248,248,246,.38);transition:width .4s ease}
+.sw-cklist{list-style:none}
+.sw-cli{display:flex;align-items:flex-start;gap:.82rem;padding:.4rem 0;border-bottom:1px solid rgba(248,248,246,.05);cursor:pointer}
+.sw-cli:last-child{border-bottom:none}
+.sw-cb{width:13px;height:13px;border:1px solid rgba(248,248,246,.17);flex-shrink:0;margin-top:4px;position:relative;transition:border-color .2s,background .2s}
+.sw-cb.checked{border-color:rgba(248,248,246,.52);background:rgba(248,248,246,.06)}
+.sw-cb.checked::after{content:'';position:absolute;top:2px;left:3px;width:4px;height:7px;border-right:1px solid rgba(248,248,246,.68);border-bottom:1px solid rgba(248,248,246,.68);transform:rotate(45deg)}
+.sw-clt{font-size:.86rem;opacity:.68;line-height:1.5;transition:opacity .2s;flex:1}
+.sw-clt.done{opacity:.25;text-decoration:line-through;text-decoration-color:rgba(248,248,246,.17)}
+.sw-clsub{font-size:.72rem;opacity:.37;font-style:italic;display:block;margin-top:.1rem}
+.sw-clf{font-size:.65rem;opacity:.26;letter-spacing:.06em;text-transform:uppercase;flex-shrink:0;padding-left:.4rem;margin-top:4px}
+.sw-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:1.5px;background:rgba(248,248,246,.07)}
+.sw-rule{background:#000;padding:1.8rem 2rem}
+.sw-rnum{font-size:2.6rem;font-weight:700;opacity:.07;margin-bottom:.2rem;letter-spacing:-.02em;line-height:1}
+.sw-rtxt{font-size:.98rem;font-weight:600;line-height:1.5;margin-bottom:.38rem}
+.sw-rsub{font-size:.83rem;opacity:.34;font-style:italic;line-height:1.55}
+.sw-langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:1.5px;background:rgba(248,248,246,.07)}
+.sw-lang{background:#000;padding:1.6rem 1.8rem}
+.sw-lname{font-size:1.22rem;font-weight:600;margin-bottom:.14rem}
+.sw-lpri{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.27;margin-bottom:.88rem}
+.sw-llist{list-style:none}
+.sw-llist li{font-size:.83rem;opacity:.56;padding:.2rem 0;border-bottom:1px solid rgba(248,248,246,.05)}
+.sw-llist li:last-child{border-bottom:none}
+.sw-watch{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:1.5px;background:rgba(248,248,246,.07)}
+.sw-wi{background:#000;padding:1.4rem 1.6rem}
+.sw-wdom{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.25;margin-bottom:.68rem}
+.sw-wsigs{list-style:none}
+.sw-wsigs li{font-size:.85rem;opacity:.58;padding:.18rem 0;line-height:1.4}
+.sw-innov{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:1.5px;background:rgba(248,248,246,.07);margin-bottom:2.5rem}
+.sw-ic{background:#000;padding:1.8rem 2rem}
+.sw-ictitle{font-size:1.03rem;font-weight:600;margin-bottom:.48rem}
+.sw-icdesc{font-size:.86rem;opacity:.43;line-height:1.75;margin-bottom:.95rem}
+.sw-icprac{font-size:.81rem;opacity:.66;line-height:1.65;border-left:1px solid rgba(248,248,246,.11);padding-left:.88rem;font-style:italic}
+.sw-fail{display:grid;grid-template-columns:repeat(auto-fill,minmax(278px,1fr));gap:1.5px;background:rgba(248,248,246,.07)}
+.sw-fc{background:#000;padding:1.6rem 1.8rem}
+.sw-ftitle{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;opacity:.27;margin-bottom:.68rem}
+.sw-fcases{list-style:none}
+.sw-fcases li{font-size:.86rem;opacity:.6;padding:.27rem 0;border-bottom:1px solid rgba(248,248,246,.05);line-height:1.5}
+.sw-fcases li:last-child{border-bottom:none}
+.sw-phd{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:1.5px;background:rgba(248,248,246,.07);margin-bottom:2rem}
+.sw-pc{background:#000;padding:1.8rem 2rem}
+.sw-popt{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.25;margin-bottom:.45rem}
+.sw-ptit{font-size:1.03rem;font-weight:600;margin-bottom:.38rem}
+.sw-pfoc{font-size:.86rem;opacity:.43;font-style:italic;margin-bottom:.75rem;line-height:1.6}
+.sw-pwhere{font-size:.77rem;opacity:.33;line-height:1.6}
+.sw-maxim{margin-top:3rem;padding:2.5rem 3rem;border:1px solid rgba(248,248,246,.08);text-align:center}
+.sw-maxim p{font-size:1.08rem;font-style:italic;line-height:2.1;opacity:.55}
+.sw-avoid{display:flex;flex-wrap:wrap;gap:.38rem;margin-bottom:2rem}
+.sw-atag{font-size:.76rem;padding:.2rem .65rem;border:1px solid rgba(248,248,246,.1);opacity:.36;letter-spacing:.02em}
+.sw-sched{width:100%;border-collapse:collapse}
+.sw-sched tr{border-bottom:1px solid rgba(248,248,246,.06)}
+.sw-sched td{padding:.5rem .3rem;font-size:.86rem;vertical-align:top}
+.sw-sched td:first-child{opacity:.25;font-size:.73rem;white-space:nowrap;padding-right:1.4rem;width:115px}
+.sw-sched td:last-child{opacity:.36;font-size:.75rem;font-style:italic}
+@media(max-width:768px){body{cursor:auto}.cursor{display:none}.site-title{font-size:3rem}.menu-items a{font-size:1.8rem}.cat-page{padding:6rem 2rem 2rem}.menu-content{padding:6rem 0 0 2rem}#sw-page{padding:5rem 1.5rem 4rem}.sw-title{font-size:2rem}.sw-motto{text-align:left}}
+</style>
 </head>
 <body>
-    <!-- Custom Cursor -->
-    <div class="cursor" id="cursor">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 3L10.07 19.97L12.58 12.58L19.97 10.07L3 3Z" fill="#f8f8f6" stroke="#f8f8f6" stroke-width="1.5"/>
-        </svg>
+<div class="cursor" id="cursor">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 3L10.07 19.97L12.58 12.58L19.97 10.07L3 3Z" fill="#f8f8f6" stroke="#f8f8f6" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<button class="menu-btn" onclick="openMenu()">menu</button>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenuOnOverlay(event)">
+  <button class="menu-close" onclick="closeMenu()">×</button>
+  <div class="menu-content">
+    <ul class="menu-items">
+      <li><a href="#" onclick="navTo('work');return false;">Work</a></li>
+      <li><a href="#" onclick="navTo('essays');return false;">Essays</a></li>
+      <li><a href="#" onclick="navTo('other');return false;">&amp; Other Writing</a></li>
+      <li><a href="#" onclick="navTo('stewardship');return false;">Stewardship</a></li>
+      <li><a href="#" onclick="navTo('about');return false;">About</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Homepage -->
+<div class="homepage" id="homepage">
+  <h1 class="site-title">Working Draft</h1>
+  <p class="site-tagline">Notes toward understanding</p>
+  <p class="site-description">
+    <strong>I work at the intersection of public health, data analysis, and institutional design.</strong><br><br>
+    This is a space for thinking in public. The work here spans essays, code, and fiction, with a common concern for how institutions shape health, welfare, and human outcomes. Some pieces are analytical, others exploratory; all are provisional. The aim is not to arrive at final answers, but to clarify questions, test ideas against evidence and experience, and revise them as needed.
+  </p>
+</div>
+
+<!-- Work -->
+<div class="cat-page" id="work-page">
+  <a href="#" class="back-link" onclick="navHome();return false;">← Home</a>
+  <h2 class="cat-title">Work</h2>
+  <div style="margin-bottom:3rem;display:flex;gap:2rem;flex-wrap:wrap">
+    <a href="#" onclick="showWork('ph');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Public Health</a>
+    <a href="#" onclick="showWork('pol');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Policy &amp; Institutions</a>
+    <a href="#" onclick="showWork('dat');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Data &amp; Code</a>
+  </div>
+  <div id="work-ph"><ul class="work-list"><li class="work-item"><h4 class="work-title"><a href="#">Heat Exposure and Labour Productivity in India</a></h4><p class="work-meta">2024 · R, NFHS, data visualisation</p><p class="work-desc">Analysis of NFHS and temperature data to explore relationships between heat exposure and health outcomes among informal workers.</p></li></ul></div>
+  <div id="work-pol" style="display:none"><ul class="work-list"><li class="work-item"><h4 class="work-title"><a href="#">Policy Brief Title</a></h4><p class="work-meta">2024 · Policy Brief</p><p class="work-desc">Evidence-based analysis with recommendations on institutional design.</p></li></ul></div>
+  <div id="work-dat" style="display:none"><ul class="work-list"><li class="work-item"><h4 class="work-title"><a href="#">GitHub Repository</a></h4><p class="work-meta">2024 · R, GitHub</p><p class="work-desc">Code repositories and visualizations.</p></li></ul></div>
+</div>
+
+<!-- Essays -->
+<div class="cat-page" id="essays-page">
+  <a href="#" class="back-link" onclick="navHome();return false;">← Home</a>
+  <h2 class="cat-title">Essays</h2>
+  <ul class="work-list"><li class="work-item"><h3 class="work-title"><a href="#">Essay Title</a></h3><p class="work-meta">Date</p><p class="work-desc">Analytical essay on public health, policy, or institutional design.</p></li></ul>
+</div>
+
+<!-- Other Writing -->
+<div class="cat-page" id="other-page">
+  <a href="#" class="back-link" onclick="navHome();return false;">← Home</a>
+  <h2 class="cat-title">&amp; Other Writing</h2>
+  <div style="margin-bottom:2.5rem;display:flex;gap:2rem;flex-wrap:wrap">
+    <a href="#" onclick="showOther('film');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Film Criticism</a>
+    <a href="#" onclick="showOther('fic');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Fiction</a>
+    <a href="#" onclick="showOther('phi');return false;" style="font-size:1.1rem;color:#f8f8f6;text-decoration:none;opacity:.7">Philosophy</a>
+  </div>
+  <div id="other-film"><ul class="work-list"><li class="work-item"><h3 class="work-title"><a href="#">Film Review</a></h3><p class="work-meta">Date</p><p class="work-desc">Brief excerpt.</p></li></ul></div>
+  <div id="other-fic" style="display:none"><ul class="work-list"><li class="work-item"><h3 class="work-title"><a href="#">Story Title</a></h3><p class="work-meta">Date</p><p class="work-desc">Brief excerpt.</p></li></ul></div>
+  <div id="other-phi" style="display:none"><ul class="work-list"><li class="work-item"><h3 class="work-title"><a href="#">Essay Title</a></h3><p class="work-meta">Date</p><p class="work-desc">Philosophical reflections.</p></li></ul></div>
+</div>
+
+<!-- About -->
+<div class="cat-page" id="about-page">
+  <a href="#" class="back-link" onclick="navHome();return false;">← Home</a>
+  <h2 class="cat-title">About</h2>
+  <div style="line-height:1.9;opacity:.85;font-size:1.15rem">
+    <p style="margin-bottom:2rem">[Your bio here.]</p>
+    <h3 style="font-size:1.5rem;font-weight:500;margin-bottom:1rem;margin-top:3rem">Skills &amp; Tools</h3>
+    <p style="margin-bottom:2rem">R · Statistics · Data Analysis · Public Health Research · Policy Analysis · Data Visualization</p>
+    <h3 style="font-size:1.5rem;font-weight:500;margin-bottom:1rem;margin-top:3rem">Core Interests</h3>
+    <p>Healthcare Systems · Aging Policy · Governance · Institutional Design · Demography</p>
+  </div>
+</div>
+
+<!-- PASSWORD GATE -->
+<div class="pw-gate hidden" id="pwGate">
+  <p class="pw-label">Stewardship — Private</p>
+  <input class="pw-input" id="pwInput" type="password" placeholder="·····" autocomplete="off" onkeydown="if(event.key==='Enter')checkPw()">
+  <div class="pw-error" id="pwError">incorrect</div>
+  <button class="pw-btn" onclick="checkPw()">Enter</button>
+</div>
+
+<!-- STEWARDSHIP DASHBOARD v2 -->
+<div id="sw-page">
+  <a href="#" class="back-link" onclick="navHome();return false;">← Home</a>
+  <div class="sw-header">
+    <div class="sw-header-top">
+      <h2 class="sw-title">Stewardship Curriculum v2</h2>
+      <p class="sw-motto">Competence without morality becomes extraction.<br>Morality without competence becomes theater.<br>Build both.</p>
     </div>
+  </div>
 
+  <div class="sw-tabs">
+    <button class="sw-tab active" onclick="swTab('overview',this)">Overview</button>
+    <button class="sw-tab" onclick="swTab('pillars',this)">Pillars</button>
+    <button class="sw-tab" onclick="swTab('reading',this)">Reading</button>
+    <button class="sw-tab" onclick="swTab('practice',this)">Practice</button>
+    <button class="sw-tab" onclick="swTab('innovation',this)">Innovation</button>
+    <button class="sw-tab" onclick="swTab('failure',this)">Failure</button>
+    <button class="sw-tab" onclick="swTab('languages',this)">Languages</button>
+    <button class="sw-tab" onclick="swTab('phd',this)">PhD Track</button>
+    <button class="sw-tab" onclick="swTab('rules',this)">Rules</button>
+    <button class="sw-tab" onclick="swTab('watchlist',this)">Watchlist</button>
+    <button class="sw-tab" onclick="swTab('v3',this)">The First Step</button>
+  </div>
 
-
-    <!-- Menu Button -->
-    <button class="menu-btn illuminated" onclick="openMenu()">menu</button>
-
-    <!-- Menu Overlay -->
-    <div class="menu-overlay" id="menuOverlay" onclick="closeMenuOnOverlay(event)">
-        <button class="menu-close illuminated" onclick="closeMenu()">×</button>
-        <div class="menu-content">
-            <ul class="menu-items">
-                <li><a href="#" class="illuminated" onclick="navigateTo('work'); return false;">Work</a></li>
-                <li><a href="#" class="illuminated" onclick="navigateTo('essays'); return false;">Essays</a></li>
-                <li><a href="#" class="illuminated" onclick="navigateTo('other-writing'); return false;">& Other Writing</a></li>
-                <li><a href="#" class="illuminated" onclick="navigateTo('about'); return false;">About</a></li>
-            </ul>
-        </div>
+  <!-- OVERVIEW -->
+  <div class="sw-panel active" id="sw-overview">
+    <span class="sw-slabel">Life Phases</span>
+    <div class="sw-phases">
+      <div class="sw-phase now"><div class="sw-phase-age">Age 22–24</div><div class="sw-phase-name">Formation</div><div class="sw-phase-goal">Intellectual & personal depth. Read, write, observe, train.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 24–26</div><div class="sw-phase-name">TISS MHA</div><div class="sw-phase-goal">Networks, systems understanding, political formation begins.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 26–32</div><div class="sw-phase-name">Operational Apprenticeship</div><div class="sw-phase-goal">Healthcare competence + early political engagement.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 30–35</div><div class="sw-phase-name">IIMB MBA</div><div class="sw-phase-goal">Administrative & strategic expansion.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 34–40</div><div class="sw-phase-name">Public Emergence</div><div class="sw-phase-goal">Governance + political legitimacy. Enter formal politics.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 38–45</div><div class="sw-phase-name">PhD & Intellectual Sovereignty</div><div class="sw-phase-goal">Codify what you've learned. Become the domain authority.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 45–60</div><div class="sw-phase-name">Institutional Construction</div><div class="sw-phase-goal">Build enduring structures. Train successors.</div></div>
+      <div class="sw-phase"><div class="sw-phase-age">Age 60+</div><div class="sw-phase-name">Stewardship</div><div class="sw-phase-goal">Succession, legacy, civilizational continuity.</div></div>
     </div>
-
-    <!-- Homepage -->
-    <div class="homepage" id="homepage">
-        <h1 class="site-title illuminated">Working Draft</h1>
-        <p class="site-tagline illuminated">Notes toward understanding</p>
-        <p class="site-description illuminated">
-            <strong>I work at the intersection of public health, data analysis, and institutional design, focusing on how systems shape health, welfare, and human outcomes.</strong>
-            <br><br>
-            This is a space for thinking in public. The work here spans essays, code, and fiction, with a common concern for how institutions shape health, welfare, and human outcomes. Some pieces are analytical, others exploratory; all are provisional. The aim is not to arrive at final answers, but to clarify questions, test ideas against evidence and experience, and revise them as needed. What appears here is a record of work in progress—written with care, open to correction, and grounded in the belief that understanding is built iteratively.
-        </p>
+    <span class="sw-slabel">The Four Layers — Alignment Required Across All</span>
+    <div class="sw-layers">
+      <div class="sw-layer"><div class="sw-layer-name">Self</div><div class="sw-layer-purpose">Discipline, health, emotional steadiness</div><div class="sw-layer-risk">Risk: burnout, ego, addiction</div></div>
+      <div class="sw-layer"><div class="sw-layer-name">Profession</div><div class="sw-layer-purpose">Competence & economic power</div><div class="sw-layer-risk">Risk: meaningless prestige</div></div>
+      <div class="sw-layer"><div class="sw-layer-name">Institution</div><div class="sw-layer-purpose">Long-term impact</div><div class="sw-layer-risk">Risk: vanity empire</div></div>
+      <div class="sw-layer"><div class="sw-layer-name">Civilization</div><div class="sw-layer-purpose">Moral direction</div><div class="sw-layer-risk">Risk: ideological extremism</div></div>
     </div>
-
-    <!-- Category Pages -->
-    <div class="category-page" id="work-page">
-        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
-        <h2 class="category-title illuminated">Work</h2>
-        
-        <!-- Focus Areas -->
-        <div style="margin-bottom: 4rem;">
-            <p class="illuminated" style="font-size: 1.1rem; opacity: 0.6; letter-spacing: 0.05em;">
-                Public Health · Health Systems · Data Analysis · Institutions
-            </p>
-        </div>
-
-        <!-- Sub-navigation -->
-        <div style="margin-bottom: 3rem; display: flex; gap: 2rem; flex-wrap: wrap;">
-            <a href="#" class="illuminated" onclick="showWorkSection('public-health'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Public Health</a>
-            <a href="#" class="illuminated" onclick="showWorkSection('policy'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Policy & Institutions</a>
-            <a href="#" class="illuminated" onclick="showWorkSection('data-code'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Data & Code</a>
-        </div>
-
-        <!-- Public Health Section -->
-        <div id="work-public-health" class="work-section">
-            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Public Health</h3>
-            <ul class="work-list">
-                <li class="work-item">
-                    <h4 class="work-title"><a href="#" class="illuminated">Heat Exposure and Labour Productivity in India</a></h4>
-                    <p class="work-meta illuminated">2024 · R, NFHS, data visualisation</p>
-                    <p class="work-description illuminated">Analysis of NFHS and temperature data to explore relationships between heat exposure and health outcomes among informal workers.</p>
-                </li>
-                <!-- Add more projects here -->
-            </ul>
-        </div>
-
-        <!-- Policy & Institutions Section -->
-        <div id="work-policy" class="work-section" style="display: none;">
-            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Policy & Institutions</h3>
-            <ul class="work-list">
-                <li class="work-item">
-                    <h4 class="work-title"><a href="#" class="illuminated">Policy Brief Title</a></h4>
-                    <p class="work-meta illuminated">2024 · Policy Brief</p>
-                    <p class="work-description illuminated">Evidence-based analysis with clear recommendations on institutional design and policy interventions.</p>
-                </li>
-                <!-- Add more policy work here -->
-            </ul>
-        </div>
-
-        <!-- Data & Code Section -->
-        <div id="work-data-code" class="work-section" style="display: none;">
-            <h3 class="illuminated" style="font-size: 2rem; font-weight: 500; margin-bottom: 2rem; font-style: italic;">Data & Code</h3>
-            <ul class="work-list">
-                <li class="work-item">
-                    <h4 class="work-title"><a href="#" class="illuminated">GitHub Repository / Analysis</a></h4>
-                    <p class="work-meta illuminated">2024 · R, GitHub</p>
-                    <p class="work-description illuminated">Code repositories, notebooks, and visualizations demonstrating analytical capabilities.</p>
-                </li>
-                <!-- Add more code projects here -->
-            </ul>
-        </div>
+    <span class="sw-slabel">Three Foundational Commitments</span>
+    <div class="g g3" style="margin-bottom:3rem">
+      <div class="gc"><div style="font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.25;margin-bottom:.55rem">I</div><div style="font-size:.98rem;font-weight:600;margin-bottom:.38rem">Quantitative Literacy</div><div style="font-size:.84rem;opacity:.4;line-height:1.65">Numbers are a way of seeing, not decorating arguments you've already made.</div></div>
+      <div class="gc"><div style="font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.25;margin-bottom:.55rem">II</div><div style="font-size:.98rem;font-weight:600;margin-bottom:.38rem">Historical Consciousness</div><div style="font-size:.84rem;opacity:.4;line-height:1.65">Every "new" idea has a genealogy. Every failed reform has a reason it failed.</div></div>
+      <div class="gc"><div style="font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;opacity:.25;margin-bottom:.55rem">III</div><div style="font-size:.98rem;font-weight:600;margin-bottom:.38rem">Epistemological Discipline</div><div style="font-size:.84rem;opacity:.4;line-height:1.65">Distinguish what you know, think you know, don't know, and believe without proof.</div></div>
     </div>
+    <div class="sw-maxim"><p>I am training to become worthy of responsibility.</p></div>
+  </div>
 
-    <div class="category-page" id="essays-page">
-        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
-        <h2 class="category-title illuminated">Essays</h2>
-        <ul class="work-list">
-            <li class="work-item">
-                <h3 class="work-title"><a href="#" class="illuminated">Essay Title</a></h3>
-                <p class="work-meta illuminated">Date</p>
-                <p class="work-description illuminated">Analytical essay on public health, policy, or institutional design.</p>
-            </li>
-            <!-- Add more essays here -->
+  <!-- PILLARS -->
+  <div class="sw-panel" id="sw-pillars">
+    <div class="sw-pillars">
+      <div class="sw-pillar"><div class="sw-pnum">Pillar I · New</div><div class="sw-ptitle">Quantitative & Analytical Foundations</div><div class="sw-pgoal">Develop the capacity to interrogate systems, not merely describe them.</div><div class="sw-tags"><span class="sw-tag">Statistics & Research Design</span><span class="sw-tag">Epidemiology</span><span class="sw-tag">Health Economics</span><span class="sw-tag">Demography Methods</span><span class="sw-tag">Causal Inference</span><span class="sw-tag">R & Data Practice</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar II</div><div class="sw-ptitle">Healthcare Systems & Public Health</div><div class="sw-pgoal">Healthcare as medicine, economics, administration, ethics, political infrastructure, and demographic management.</div><div class="sw-tags"><span class="sw-tag">Indian Health System</span><span class="sw-tag">Hospital Administration</span><span class="sw-tag">Public Health</span><span class="sw-tag">Geriatrics & Aging</span><span class="sw-tag">Digital Health</span><span class="sw-tag">One Health</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar III</div><div class="sw-ptitle">Governance, State Capacity & Institutional Design</div><div class="sw-pgoal">Why states succeed or fail. How bureaucracies function or decay. How to design institutions that resist entropy.</div><div class="sw-tags"><span class="sw-tag">Indian Constitution</span><span class="sw-tag">Public Administration</span><span class="sw-tag">Corruption & Elite Capture</span><span class="sw-tag">Institutional Resilience</span><span class="sw-tag">Federalism</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar IV · Expanded</div><div class="sw-ptitle">Economics & Political Economy</div><div class="sw-pgoal">How wealth, labour, and inequality shape political possibilities — Indian and comparative.</div><div class="sw-tags"><span class="sw-tag">Development Economics</span><span class="sw-tag">Indian Political Economy</span><span class="sw-tag">Comparative Political Economy</span><span class="sw-tag">Health Economics</span><span class="sw-tag">Public Finance</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar V</div><div class="sw-ptitle">Demography, Civilization & Long-Term Futures</div><div class="sw-pgoal">Long-term population dynamics and what they mean for institutions, politics, and civilizational continuity.</div><div class="sw-tags"><span class="sw-tag">Demographic Transition</span><span class="sw-tag">Aging Societies</span><span class="sw-tag">Fertility & Marriage</span><span class="sw-tag">Migration</span><span class="sw-tag">Civilizational Collapse</span><span class="sw-tag">Scenario Planning</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar VI · Expanded</div><div class="sw-ptitle">Ecology, Climate, Infrastructure & Urban Systems</div><div class="sw-pgoal">Material and environmental foundations of civilization. Ecological constraints on institutional design.</div><div class="sw-tags"><span class="sw-tag">Climate Science</span><span class="sw-tag">Urban Systems</span><span class="sw-tag">Infrastructure</span><span class="sw-tag">One Health / AMR</span><span class="sw-tag">Water & Heat Stress</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar VII · Deepened</div><div class="sw-ptitle">Political Formation, Communication & Leadership</div><div class="sw-pgoal">Become persuasive without being manipulative. Develop political judgment and moral clarity in public life.</div><div class="sw-tags"><span class="sw-tag">Political Theory</span><span class="sw-tag">Rhetoric</span><span class="sw-tag">Public Speaking</span><span class="sw-tag">Political Judgment</span><span class="sw-tag">Active Political Formation</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar VIII · New</div><div class="sw-ptitle">Failure, Error & Epistemology</div><div class="sw-pgoal">Train yourself to update beliefs based on evidence, recognize when you're wrong, and design systems that learn from failure.</div><div class="sw-tags"><span class="sw-tag">How Systems Fail</span><span class="sw-tag">Cognitive Bias</span><span class="sw-tag">Policy Failure Case Studies</span><span class="sw-tag">Philosophy of Science</span><span class="sw-tag">Bayesian Reasoning</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar IX</div><div class="sw-ptitle">Literature, Culture & Human Nature</div><div class="sw-pgoal">Understand power, suffering, ambition, morality, and tragedy through narrative. Policy without human understanding is cruelty.</div><div class="sw-tags"><span class="sw-tag">Russian Fiction</span><span class="sw-tag">Indian Literature</span><span class="sw-tag">Political Fiction</span><span class="sw-tag">Epics & Philosophy</span><span class="sw-tag">Ambedkar & Periyar</span></div></div>
+      <div class="sw-pillar"><div class="sw-pnum">Pillar X</div><div class="sw-ptitle">Personal Formation, Etiquette & Discipline</div><div class="sw-pgoal">Become someone people trust deeply. Grounded dignity, not performative sophistication.</div><div class="sw-tags"><span class="sw-tag">Emotional Health</span><span class="sw-tag">Physical Discipline</span><span class="sw-tag">Etiquette & Presence</span><span class="sw-tag">Spiritual Orientation</span><span class="sw-tag">Mentorship</span></div></div>
+    </div>
+  </div>
+
+  <!-- READING -->
+  <div class="sw-panel" id="sw-reading">
+    <div class="sw-subtabs">
+      <button class="sw-stab active" onclick="swSub('r','quant',this)">Quantitative</button>
+      <button class="sw-stab" onclick="swSub('r','health',this)">Healthcare</button>
+      <button class="sw-stab" onclick="swSub('r','gov',this)">Governance</button>
+      <button class="sw-stab" onclick="swSub('r','econ',this)">Economics</button>
+      <button class="sw-stab" onclick="swSub('r','demo',this)">Demography</button>
+      <button class="sw-stab" onclick="swSub('r','eco',this)">Ecology & Urban</button>
+      <button class="sw-stab" onclick="swSub('r','inst',this)">Institutions</button>
+      <button class="sw-stab" onclick="swSub('r','pol',this)">Politics</button>
+      <button class="sw-stab" onclick="swSub('r','fail',this)">Failure</button>
+      <button class="sw-stab" onclick="swSub('r','lit',this)">Literature</button>
+    </div>
+    <div class="sw-spanel active" id="r-quant"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Statistics & Causal Inference</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Mostly Harmless Econometrics</span><span class="sw-bauth">Angrist & Pischke</span></li><li class="sw-book"><span class="sw-btitle">OpenIntro Statistics</span><span class="sw-bauth">Diez et al. — free</span></li><li class="sw-book star"><span class="sw-btitle">Causal Inference: The Mixtape</span><span class="sw-bauth">Cunningham — free online</span></li><li class="sw-book star"><span class="sw-btitle">Thinking, Fast and Slow</span><span class="sw-bauth">Daniel Kahneman</span></li><li class="sw-book"><span class="sw-btitle">Superforecasting</span><span class="sw-bauth">Philip Tetlock</span></li></ul></div>
+      <div><div class="sw-dtitle">Epidemiology</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Epidemiology</span><span class="sw-bauth">Leon Gordis</span></li><li class="sw-book"><span class="sw-btitle">Social Epidemiology</span><span class="sw-bauth">Berkman, Kawachi, Glymour</span></li><li class="sw-book"><span class="sw-btitle">NFHS Reports</span><span class="sw-bauth">Read critically — what do they hide?</span></li></ul></div>
+      <div><div class="sw-dtitle">Health Economics & Demography Methods</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Demography: Measuring & Modeling</span><span class="sw-bauth">Preston, Heuveline, Guillot</span></li><li class="sw-book"><span class="sw-btitle">Health Economics</span><span class="sw-bauth">Bhattacharya, Hyde, Tu</span></li><li class="sw-book"><span class="sw-btitle">Disease Control Priorities</span><span class="sw-bauth">World Bank / WHO</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-health"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Core Public Health</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Being Mortal</span><span class="sw-bauth">Atul Gawande</span></li><li class="sw-book star"><span class="sw-btitle">The Checklist Manifesto</span><span class="sw-bauth">Atul Gawande</span></li><li class="sw-book"><span class="sw-btitle">Mountains Beyond Mountains</span><span class="sw-bauth">Tracy Kidder</span></li><li class="sw-book"><span class="sw-btitle">An American Sickness</span><span class="sw-bauth">Elisabeth Rosenthal</span></li><li class="sw-book"><span class="sw-btitle">Park's Preventive & Social Medicine</span><span class="sw-bauth">—</span></li><li class="sw-book"><span class="sw-btitle">Oxford Textbook of Global Public Health</span><span class="sw-bauth">—</span></li></ul></div>
+      <div><div class="sw-dtitle">Hospital & Systems</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">Hospital Administration</span><span class="sw-bauth">D.C. Joshi</span></li><li class="sw-book"><span class="sw-btitle">Healthcare Operations Management</span><span class="sw-bauth">McLaughlin & Hays</span></li><li class="sw-book"><span class="sw-btitle">Lean Hospitals</span><span class="sw-bauth">Mark Graban</span></li><li class="sw-book"><span class="sw-btitle">Getting Health Reform Right</span><span class="sw-bauth">Marc Roberts et al.</span></li><li class="sw-book"><span class="sw-btitle">Managing the Unexpected</span><span class="sw-bauth">Weick & Sutcliffe</span></li></ul></div>
+      <div><div class="sw-dtitle">Aging & Geriatrics</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Shock of Gray</span><span class="sw-bauth">Ted Fishman</span></li><li class="sw-book"><span class="sw-btitle">The Longevity Economy</span><span class="sw-bauth">Joseph Coughlin</span></li><li class="sw-book"><span class="sw-btitle">Lifespan</span><span class="sw-bauth">David Sinclair</span></li><li class="sw-book"><span class="sw-btitle">A Long Bright Future</span><span class="sw-bauth">Laura Carstensen</span></li><li class="sw-book"><span class="sw-btitle">Japan LTCI Reports</span><span class="sw-bauth">MHLW Japan — study deeply</span></li></ul></div>
+      <div><div class="sw-dtitle">Digital & AI in Health</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">Deep Medicine</span><span class="sw-bauth">Eric Topol</span></li><li class="sw-book"><span class="sw-btitle">The Creative Destruction of Medicine</span><span class="sw-bauth">Eric Topol</span></li><li class="sw-book"><span class="sw-btitle">WHO AI Ethics in Health</span><span class="sw-bauth">WHO</span></li><li class="sw-book"><span class="sw-btitle">FDA SaMD Guidance</span><span class="sw-bauth">Read it — instructive for India</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-gov"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">State & Governance</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Seeing Like a State</span><span class="sw-bauth">James C. Scott</span></li><li class="sw-book star"><span class="sw-btitle">Why Nations Fail</span><span class="sw-bauth">Acemoglu & Robinson</span></li><li class="sw-book"><span class="sw-btitle">The Narrow Corridor</span><span class="sw-bauth">Acemoglu & Robinson</span></li><li class="sw-book"><span class="sw-btitle">The Logic of Collective Action</span><span class="sw-bauth">Mancur Olson</span></li><li class="sw-book"><span class="sw-btitle">Street-Level Bureaucracy</span><span class="sw-bauth">Michael Lipsky</span></li></ul></div>
+      <div><div class="sw-dtitle">India-Specific</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">Indian Polity</span><span class="sw-bauth">M. Laxmikanth</span></li><li class="sw-book"><span class="sw-btitle">The Difficulty of Being Good</span><span class="sw-bauth">Gurcharan Das</span></li><li class="sw-book star"><span class="sw-btitle">In Service of the Republic</span><span class="sw-bauth">Kelkar & Shah</span></li><li class="sw-book"><span class="sw-btitle">India After Gandhi</span><span class="sw-bauth">Ramachandra Guha</span></li><li class="sw-book"><span class="sw-btitle">Second ARC Reports</span><span class="sw-bauth">Govt of India</span></li><li class="sw-book"><span class="sw-btitle">CAG Reports</span><span class="sw-bauth">5–10 major ones, cover to cover</span></li></ul></div>
+      <div><div class="sw-dtitle">Corruption & Failure</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">The Blunders of Our Governments</span><span class="sw-bauth">King & Crewe</span></li><li class="sw-book"><span class="sw-btitle">The Utopia of Rules</span><span class="sw-bauth">David Graeber</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-econ"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Foundational</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Poor Economics</span><span class="sw-bauth">Banerjee & Duflo</span></li><li class="sw-book"><span class="sw-btitle">Good Economics for Hard Times</span><span class="sw-bauth">Banerjee & Duflo</span></li><li class="sw-book"><span class="sw-btitle">Development as Freedom</span><span class="sw-bauth">Amartya Sen</span></li><li class="sw-book"><span class="sw-btitle">The Idea of Justice</span><span class="sw-bauth">Amartya Sen</span></li><li class="sw-book"><span class="sw-btitle">The Great Escape</span><span class="sw-bauth">Angus Deaton</span></li><li class="sw-book"><span class="sw-btitle">The Worldly Philosophers</span><span class="sw-bauth">Robert Heilbroner</span></li></ul></div>
+      <div><div class="sw-dtitle">Indian Political Economy</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">India's Long Road</span><span class="sw-bauth">Vijay Joshi</span></li><li class="sw-book"><span class="sw-btitle">An Uncertain Glory</span><span class="sw-bauth">Drèze & Sen</span></li><li class="sw-book"><span class="sw-btitle">The Painful Transition</span><span class="sw-bauth">Amit Bhaduri</span></li><li class="sw-book"><span class="sw-btitle">Backstage</span><span class="sw-bauth">Montek Singh Ahluwalia</span></li><li class="sw-book"><span class="sw-btitle">Economic Survey of India</span><span class="sw-bauth">Annual — read cover to cover</span></li></ul></div>
+      <div><div class="sw-dtitle">Comparative Political Economy</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">How Asia Works</span><span class="sw-bauth">Joe Studwell</span></li><li class="sw-book"><span class="sw-btitle">Kicking Away the Ladder</span><span class="sw-bauth">Ha-Joon Chang</span></li><li class="sw-book"><span class="sw-btitle">Governing the Market</span><span class="sw-bauth">Robert Wade</span></li><li class="sw-book"><span class="sw-btitle">The East Asian Miracle</span><span class="sw-bauth">World Bank</span></li><li class="sw-book"><span class="sw-btitle">States and Markets</span><span class="sw-bauth">Susan Strange</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-demo"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Population & Demography</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Demography: Measuring & Modeling</span><span class="sw-bauth">Preston, Heuveline, Guillot</span></li><li class="sw-book"><span class="sw-btitle">The Age of Aging</span><span class="sw-bauth">George Magnus</span></li><li class="sw-book star"><span class="sw-btitle">Empty Planet</span><span class="sw-bauth">Bricker & Ibbitson</span></li><li class="sw-book"><span class="sw-btitle">Shock of Gray</span><span class="sw-bauth">Ted Fishman</span></li><li class="sw-book"><span class="sw-btitle">UN World Population Prospects</span><span class="sw-bauth">Annual</span></li></ul></div>
+      <div><div class="sw-dtitle">Aging Societies</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">A Long Bright Future</span><span class="sw-bauth">Laura Carstensen</span></li><li class="sw-book"><span class="sw-btitle">OECD Pensions at a Glance</span><span class="sw-bauth">Annual</span></li><li class="sw-book"><span class="sw-btitle">Korea KIHASA Reports</span><span class="sw-bauth">English editions</span></li></ul></div>
+      <div><div class="sw-dtitle">Civilizational Long-Term</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Collapse</span><span class="sw-bauth">Jared Diamond</span></li><li class="sw-book"><span class="sw-btitle">The Collapse of Complex Societies</span><span class="sw-bauth">Joseph Tainter</span></li><li class="sw-book"><span class="sw-btitle">Debt: The First 5,000 Years</span><span class="sw-bauth">David Graeber</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-eco"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Ecology & Climate</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">The Ministry for the Future</span><span class="sw-bauth">Kim Stanley Robinson</span></li><li class="sw-book"><span class="sw-btitle">This Changes Everything</span><span class="sw-bauth">Naomi Klein</span></li><li class="sw-book"><span class="sw-btitle">The Sixth Extinction</span><span class="sw-bauth">Elizabeth Kolbert</span></li><li class="sw-book"><span class="sw-btitle">IPCC AR6 Summary for Policymakers</span><span class="sw-bauth">—</span></li><li class="sw-book"><span class="sw-btitle">CSE India Reports</span><span class="sw-bauth">Centre for Science & Environment</span></li></ul></div>
+      <div><div class="sw-dtitle">Urban Systems</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Death and Life of Great American Cities</span><span class="sw-bauth">Jane Jacobs</span></li><li class="sw-book"><span class="sw-btitle">Triumph of the City</span><span class="sw-bauth">Edward Glaeser</span></li><li class="sw-book"><span class="sw-btitle">Arrival City</span><span class="sw-bauth">Doug Saunders</span></li><li class="sw-book"><span class="sw-btitle">Order Without Design</span><span class="sw-bauth">Alain Bertaud</span></li><li class="sw-book"><span class="sw-btitle">IIHS India Reports</span><span class="sw-bauth">Indian Institute for Human Settlements</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-inst"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Institutional Design</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">The Fifth Discipline</span><span class="sw-bauth">Peter Senge</span></li><li class="sw-book"><span class="sw-btitle">Good to Great</span><span class="sw-bauth">Jim Collins</span></li><li class="sw-book star"><span class="sw-btitle">The Structure of Scientific Revolutions</span><span class="sw-bauth">Thomas Kuhn</span></li><li class="sw-book"><span class="sw-btitle">Singapore Governance Case Studies</span><span class="sw-bauth">LKYSPP working papers</span></li></ul></div>
+      <div><div class="sw-dtitle">Leadership</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Leadership</span><span class="sw-bauth">Doris Kearns Goodwin</span></li><li class="sw-book"><span class="sw-btitle">Team of Rivals</span><span class="sw-bauth">Doris Kearns Goodwin</span></li><li class="sw-book star"><span class="sw-btitle">The Years of Lyndon Johnson</span><span class="sw-bauth">Robert Caro</span></li><li class="sw-book star"><span class="sw-btitle">Meditations</span><span class="sw-bauth">Marcus Aurelius — read annually</span></li><li class="sw-book"><span class="sw-btitle">Letters from a Stoic</span><span class="sw-bauth">Seneca</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-pol"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Political Theory</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">Politics</span><span class="sw-bauth">Aristotle</span></li><li class="sw-book"><span class="sw-btitle">The Republic</span><span class="sw-bauth">Plato</span></li><li class="sw-book"><span class="sw-btitle">The Prince & Discourses</span><span class="sw-bauth">Machiavelli</span></li><li class="sw-book"><span class="sw-btitle">A Theory of Justice</span><span class="sw-bauth">John Rawls — core argument</span></li><li class="sw-book"><span class="sw-btitle">The Idea of Justice</span><span class="sw-bauth">Amartya Sen</span></li></ul></div>
+      <div><div class="sw-dtitle">Indian Political Thought</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Annihilation of Caste</span><span class="sw-bauth">B.R. Ambedkar</span></li><li class="sw-book star"><span class="sw-btitle">Essential Writings of Ambedkar</span><span class="sw-bauth">Valerian Rodrigues, ed.</span></li><li class="sw-book"><span class="sw-btitle">Hind Swaraj</span><span class="sw-bauth">Mahatma Gandhi</span></li><li class="sw-book"><span class="sw-btitle">Discovery of India</span><span class="sw-bauth">Jawaharlal Nehru</span></li><li class="sw-book"><span class="sw-btitle">Periyar: Selected Writings</span><span class="sw-bauth">—</span></li></ul></div>
+      <div><div class="sw-dtitle">Communication</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">Thank You for Arguing</span><span class="sw-bauth">Jay Heinrichs</span></li><li class="sw-book star"><span class="sw-btitle">On Writing Well</span><span class="sw-bauth">William Zinsser</span></li><li class="sw-book star"><span class="sw-btitle">Politics & the English Language</span><span class="sw-bauth">George Orwell — essay</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-fail"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Systems Failure</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Normal Accidents</span><span class="sw-bauth">Charles Perrow</span></li><li class="sw-book"><span class="sw-btitle">The Logic of Failure</span><span class="sw-bauth">Dietrich Dörner</span></li><li class="sw-book"><span class="sw-btitle">Managing the Unexpected</span><span class="sw-bauth">Weick & Sutcliffe</span></li><li class="sw-book"><span class="sw-btitle">Antifragile</span><span class="sw-bauth">Nassim Taleb — selectively</span></li></ul></div>
+      <div><div class="sw-dtitle">Cognitive & Expert Failure</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Thinking, Fast and Slow</span><span class="sw-bauth">Daniel Kahneman</span></li><li class="sw-book"><span class="sw-btitle">Expert Political Judgment</span><span class="sw-bauth">Philip Tetlock</span></li><li class="sw-book"><span class="sw-btitle">Superforecasting</span><span class="sw-bauth">Philip Tetlock</span></li></ul></div>
+      <div><div class="sw-dtitle">Epistemology</div><ul class="sw-bklist"><li class="sw-book"><span class="sw-btitle">The Logic of Scientific Discovery</span><span class="sw-bauth">Karl Popper</span></li><li class="sw-book star"><span class="sw-btitle">The Structure of Scientific Revolutions</span><span class="sw-bauth">Thomas Kuhn</span></li><li class="sw-book"><span class="sw-btitle">The Beginning of Infinity</span><span class="sw-bauth">David Deutsch</span></li></ul></div>
+    </div></div>
+    <div class="sw-spanel" id="r-lit"><div class="sw-rdgrid">
+      <div><div class="sw-dtitle">Russian & European Fiction</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">The Brothers Karamazov</span><span class="sw-bauth">Dostoevsky</span></li><li class="sw-book"><span class="sw-btitle">Crime and Punishment</span><span class="sw-bauth">Dostoevsky</span></li><li class="sw-book"><span class="sw-btitle">Anna Karenina</span><span class="sw-bauth">Tolstoy</span></li><li class="sw-book"><span class="sw-btitle">Darkness at Noon</span><span class="sw-bauth">Arthur Koestler</span></li><li class="sw-book"><span class="sw-btitle">The Plague</span><span class="sw-bauth">Albert Camus</span></li><li class="sw-book"><span class="sw-btitle">1984</span><span class="sw-bauth">George Orwell</span></li></ul></div>
+      <div><div class="sw-dtitle">Indian Literature</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Godan</span><span class="sw-bauth">Premchand</span></li><li class="sw-book"><span class="sw-btitle">Gora</span><span class="sw-bauth">Rabindranath Tagore</span></li><li class="sw-book"><span class="sw-btitle">Samskara</span><span class="sw-bauth">U.R. Ananthamurthy</span></li><li class="sw-book"><span class="sw-btitle">The God of Small Things</span><span class="sw-bauth">Arundhati Roy</span></li><li class="sw-book"><span class="sw-btitle">The Hungry Tide</span><span class="sw-bauth">Amitav Ghosh</span></li></ul></div>
+      <div><div class="sw-dtitle">Epics, Drama & Essays</div><ul class="sw-bklist"><li class="sw-book star"><span class="sw-btitle">Mahabharata</span><span class="sw-bauth">Full text — Debroy or Menon translation</span></li><li class="sw-book"><span class="sw-btitle">Ramayana</span><span class="sw-bauth">Multiple versions</span></li><li class="sw-book"><span class="sw-btitle">Thirukkural</span><span class="sw-bauth">Tiruvalluvar — master it</span></li><li class="sw-book"><span class="sw-btitle">Hamlet, Macbeth, King Lear</span><span class="sw-bauth">Shakespeare</span></li><li class="sw-book"><span class="sw-btitle">The Fire Next Time</span><span class="sw-bauth">James Baldwin</span></li><li class="sw-book"><span class="sw-btitle">Long Walk to Freedom</span><span class="sw-bauth">Nelson Mandela</span></li></ul></div>
+    </div></div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="sw-panel" id="sw-practice">
+    <div class="sw-prog-wrap">
+      <div class="sw-prog-label"><span>Session progress — all checklists</span><span id="masterPct">0%</span></div>
+      <div class="sw-prog-bar"><div class="sw-prog-fill" id="masterProg" style="width:0%"></div></div>
+    </div>
+    <div class="sw-subtabs">
+      <button class="sw-stab active" onclick="swSub('p','daily',this)">Daily</button>
+      <button class="sw-stab" onclick="swSub('p','weekly',this)">Weekly</button>
+      <button class="sw-stab" onclick="swSub('p','monthly',this)">Monthly</button>
+      <button class="sw-stab" onclick="swSub('p','books',this)">Reading Progress</button>
+      <button class="sw-stab" onclick="swSub('p','physical',this)">Physical</button>
+      <button class="sw-stab" onclick="swSub('p','tech',this)">Technical Stack</button>
+      <button class="sw-stab" onclick="swSub('p','sched',this)">Daily Schedule</button>
+    </div>
+    <div class="sw-spanel active" id="p-daily">
+      <div class="g g2" style="margin-bottom:1.5rem">
+        <div class="gc">
+          <div class="sw-slabel">Core Daily — Non-Negotiable</div>
+          <ul class="sw-cklist" id="cl-daily">
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Deep reading — Block 1<span class="sw-clsub">2 hrs, one book or paper, no interruptions</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Deep reading — Block 2<span class="sw-clsub">Different domain from morning</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Writing<span class="sw-clsub">Notes, synthesis, essay draft, or journal</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Language practice<span class="sw-clsub">Hindi / Tamil / Kannada — rotate</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Physical training or walk</span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Journaling<span class="sw-clsub">What did I learn? Where did I fail?</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Meditation or silence<span class="sw-clsub">10–20 minutes minimum</span></span><span class="sw-clf">Daily</span></li>
+            <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Data practice — R or Excel<span class="sw-clsub">Technical skills block</span></span><span class="sw-clf">Daily</span></li>
+          </ul>
+        </div>
+        <div class="gc">
+          <div class="sw-slabel">What to Avoid Today</div>
+          <div class="sw-avoid"><span class="sw-atag">Doomscrolling</span><span class="sw-atag">Outrage content</span><span class="sw-atag">Shallow ideology</span><span class="sw-atag">Pseudo-intellectual performance</span><span class="sw-atag">Cult politics</span><span class="sw-atag">Ego-driven networking</span><span class="sw-atag">Sleep under 7.5 hrs</span><span class="sw-atag">Reading without thinking</span><span class="sw-atag">Applause-seeking</span><span class="sw-atag">Ideological certainty</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-weekly">
+      <div class="gc">
+        <div class="sw-slabel">Every Week</div>
+        <ul class="sw-cklist" id="cl-weekly">
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Essay or policy brief<span class="sw-clsub">500–1000 words, publishable quality</span></span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Speech or op-ed draft</span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Public speaking session<span class="sw-clsub">Record yourself. Review. Improve.</span></span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Debate or structured discussion</span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Synthesis note<span class="sw-clsub">Combine 2+ readings — one new idea neither contained</span></span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Data mini-project<span class="sw-clsub">Hypothesis → analysis → finding</span></span><span class="sw-clf">Weekly</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Deep conversation<span class="sw-clsub">Mentor, peer, or expert outside your usual circle</span></span><span class="sw-clf">Weekly</span></li>
         </ul>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-monthly">
+      <div class="gc">
+        <div class="sw-slabel">Every Month</div>
+        <ul class="sw-cklist" id="cl-monthly">
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Field visit — Public hospital<span class="sw-clsub">Observe, talk to staff & patients, write 1-page reflection within 24 hrs</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Field visit — Care institution<span class="sw-clsub">Old-age home, palliative care, or mental health facility</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Field visit — Governance site<span class="sw-clsub">Municipal office, gram panchayat, or regulatory body</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Field visit — Ecological site<span class="sw-clsub">Polluted area, slum, drought zone, or waste site</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Edge reading<span class="sw-clsub">One book completely outside your domains</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Long-term reflection<span class="sw-clsub">Am I on track? What is drifting? What is growing?</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Major essay or report<span class="sw-clsub">Publishable quality — submit somewhere</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Review live problem list<span class="sw-clsub">Add one new problem. Revisit old ones. Solve one if ready.</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-books">
+      <div class="gc">
+        <div class="sw-slabel">Foundation Reading — Track What You've Finished</div>
+        <ul class="sw-cklist" id="cl-books">
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Being Mortal<span class="sw-clsub">Atul Gawande</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">The Checklist Manifesto<span class="sw-clsub">Atul Gawande</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Seeing Like a State<span class="sw-clsub">James C. Scott</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Why Nations Fail<span class="sw-clsub">Acemoglu & Robinson</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Poor Economics<span class="sw-clsub">Banerjee & Duflo</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Development as Freedom<span class="sw-clsub">Amartya Sen</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Thinking, Fast and Slow<span class="sw-clsub">Daniel Kahneman</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Epidemiology<span class="sw-clsub">Leon Gordis</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Mostly Harmless Econometrics<span class="sw-clsub">Angrist & Pischke</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Meditations<span class="sw-clsub">Marcus Aurelius</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Normal Accidents<span class="sw-clsub">Charles Perrow</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">The Fifth Discipline<span class="sw-clsub">Peter Senge</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">How Asia Works<span class="sw-clsub">Joe Studwell</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Death and Life of Great American Cities<span class="sw-clsub">Jane Jacobs</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Annihilation of Caste<span class="sw-clsub">B.R. Ambedkar</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">India's Long Road<span class="sw-clsub">Vijay Joshi</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Empty Planet<span class="sw-clsub">Bricker & Ibbitson</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">The Structure of Scientific Revolutions<span class="sw-clsub">Thomas Kuhn</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Collapse<span class="sw-clsub">Jared Diamond</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">The Brothers Karamazov<span class="sw-clsub">Dostoevsky</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Mahabharata<span class="sw-clsub">Full text — Debroy or Menon translation</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Demography: Measuring & Modeling<span class="sw-clsub">Preston, Heuveline, Guillot</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">On Writing Well<span class="sw-clsub">William Zinsser</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">In Service of the Republic<span class="sw-clsub">Kelkar & Shah</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">The Blunders of Our Governments<span class="sw-clsub">King & Crewe</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-physical">
+      <div class="gc">
+        <div class="sw-slabel">Physical Health — Your Body is Governance Infrastructure</div>
+        <ul class="sw-cklist" id="cl-physical">
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Strength training<span class="sw-clsub">Progressive overload, compound movements</span></span><span class="sw-clf">3–5× / week</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Walking<span class="sw-clsub">30–60 minutes, ideally outdoors</span></span><span class="sw-clf">Daily</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Mobility work<span class="sw-clsub">10–15 minutes</span></span><span class="sw-clf">Daily</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Sleep 7.5–8 hours<span class="sw-clsub">Non-negotiable. Chronic deprivation is a cognitive tax.</span></span><span class="sw-clf">Daily</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Whole-food nutrition<span class="sw-clsub">Minimal processed food</span></span><span class="sw-clf">Daily</span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Annual health check<span class="sw-clsub">Blood work, BP, BMI, mental health</span></span><span class="sw-clf">Annual</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-tech">
+      <div class="gc">
+        <div class="sw-slabel">Technical Stack — Build These Before TISS</div>
+        <ul class="sw-cklist" id="cl-tech">
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">R — data manipulation<span class="sw-clsub">dplyr, tidyr, readr</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">R — data visualization<span class="sw-clsub">ggplot2, publication-quality charts</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">R — statistical modeling<span class="sw-clsub">Regression, survival analysis basics</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">R — spatial analysis<span class="sw-clsub">sf package, district-level maps of India</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Excel — power user level<span class="sw-clsub">Pivot tables, INDEX-MATCH, array formulas</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">SQL — basics<span class="sw-clsub">SELECT, JOIN, GROUP BY, subqueries</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Dashboard building<span class="sw-clsub">Tableau or Power BI basic proficiency</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">NFHS microdata project<span class="sw-clsub">One end-to-end analysis: question → data → finding → brief</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Demographic projection model<span class="sw-clsub">Build a fertility projection for one Indian state</span></span></li>
+          <li class="sw-cli" onclick="toggle(this)"><div class="sw-cb"></div><span class="sw-clt">Policy brief writing<span class="sw-clsub">Clear structure: problem → evidence → recommendations</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sw-spanel" id="p-sched">
+      <div class="gc">
+        <div class="sw-slabel">Ideal Daily Schedule — Adjust to Your Chronotype</div>
+        <table class="sw-sched">
+          <tr><td>5:30–6:30</td><td>Physical training + walk</td><td>Primes brain for deep work</td></tr>
+          <tr><td>6:30–7:15</td><td>Language study</td><td>Hindi / Tamil / Kannada — rotate</td></tr>
+          <tr><td>7:15–8:00</td><td>Breakfast, setup</td><td>No phone</td></tr>
+          <tr><td>8:00–10:00</td><td>Deep reading — Block 1</td><td>One book or paper, complete focus</td></tr>
+          <tr><td>10:00–10:15</td><td>Break</td><td>Walk, no screens</td></tr>
+          <tr><td>10:15–12:00</td><td>Technical skills / data</td><td>R, analysis, visualization project</td></tr>
+          <tr><td>1:00–3:00</td><td>Deep reading — Block 2</td><td>Different domain from morning</td></tr>
+          <tr><td>3:00–4:00</td><td>Writing</td><td>Essay, synthesis note, or journal</td></tr>
+          <tr><td>5:00–7:00</td><td>Flexible block</td><td>Field visit, debate, seminar, discussion</td></tr>
+          <tr><td>8:00–8:30</td><td>Reflection + planning</td><td>What did I learn? What is tomorrow?</td></tr>
+          <tr><td>8:30–9:30</td><td>Literature or philosophy</td><td>Novel, poetry, essays</td></tr>
+          <tr><td>9:30–10:00</td><td>Wind down</td><td>No screens, meditation</td></tr>
+          <tr><td>10:00</td><td>Sleep</td><td>7.5–8 hours — non-negotiable</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INNOVATION -->
+  <div class="sw-panel" id="sw-innovation">
+    <div class="sw-innov">
+      <div class="sw-ic"><div class="sw-ictitle">Live Problem List</div><div class="sw-icdesc">Not a reading list. A list of things that bother you — things you cannot explain even after understanding them. Things that don't make sense. Things that resist easy answers.</div><div class="sw-icprac">Add one new problem monthly. Revisit quarterly. This list is your research agenda for the next 20 years. Start here: Why does India's rural PHC fail to retain doctors even with incentives?</div></div>
+      <div class="sw-ic"><div class="sw-ictitle">Synthesis Practice</div><div class="sw-icdesc">Reading widely is necessary but not sufficient. You need to deliberately practice the skill of combining ideas from different domains to produce something neither contained.</div><div class="sw-icprac">Monthly: Take two books from different domains. Write 500 words: "What idea emerges from combining these that neither contains alone?" E.g. Seeing Like a State + Gawande on checklists — what does it say about health system design?</div></div>
+      <div class="sw-ic"><div class="sw-ictitle">Edge Reading</div><div class="sw-icdesc">One month per year, go deep in a field completely outside your domains. Military logistics. Complexity science. Evolutionary biology. Network theory. Anthropology. Game theory.</div><div class="sw-icprac">January each year: Pick a field. Read 3–5 books. Write one synthesis note. The most interesting ideas are always at the edges, never at the centers.</div></div>
+      <div class="sw-ic"><div class="sw-ictitle">Study Innovators' Methods</div><div class="sw-icdesc">Don't study what great thinkers produced. Study how they produced it. Ambedkar combined law + economics + anthropology + history, and looked for contradictions. PTR combines finance expertise with Tamil political economy in ways that are specifically non-obvious.</div><div class="sw-icprac">For each major thinker you study — ask: What disciplines did they combine? What assumptions did they question that others accepted? What was their actual method of inquiry?</div></div>
+      <div class="sw-ic"><div class="sw-ictitle">Annual Scenario Planning</div><div class="sw-icdesc">Practice thinking 20–30 years ahead with discipline, not just hope. The future belongs to those who can imagine it clearly enough to prepare for it.</div><div class="sw-icprac">Annual exercise: Write 3 scenarios for India in 2050 — optimistic, pessimistic, wildcard. For each: What are the drivers? What institutions would be needed? What are the early warning signs?</div></div>
+      <div class="sw-ic"><div class="sw-ictitle">Problem-Driven Reading</div><div class="sw-icdesc">Organize your learning around live problems, not just domains. A domain tells you what to read. A problem tells you what to think.</div><div class="sw-icprac">After every book, ask: Does this help me think about any of my live problems? If yes, write one paragraph connecting them. This is what turns reading into thinking.</div></div>
+    </div>
+    <div class="sw-maxim"><p>The difference between a very good steward and a true innovator<br>is not intelligence or even hard work.<br>It is the habit of holding unresolved problems in your mind long enough,<br>and across enough different frames of reference,<br>that genuinely new configurations become visible.</p></div>
+  </div>
+
+  <!-- FAILURE -->
+  <div class="sw-panel" id="sw-failure">
+    <p style="font-size:.88rem;opacity:.4;font-style:italic;line-height:1.9;max-width:680px;margin-bottom:2.5rem">Study failures as intensely as successes. The graveyard of reformers is full of people who didn't know their history well enough. This is where your immunities are built.</p>
+    <div class="sw-fail">
+      <div class="sw-fc"><div class="sw-ftitle">Indian Policy Failures</div><ul class="sw-fcases"><li>Why did the Emergency fail as a modernizing project? (India 1975–77)</li><li>India's NHM: where did it underdeliver against targets?</li><li>Why does rural PHC fail to retain trained doctors?</li><li>NREGA: implementation gaps vs original design intent</li><li>Smart Cities Mission: what went wrong?</li></ul></div>
+      <div class="sw-fc"><div class="sw-ftitle">Institutional Failures</div><ul class="sw-fcases"><li>Soviet collapse: institutional decay after apparent coherence</li><li>Why do NGOs almost universally fail to scale?</li><li>Why do anti-corruption commissions often become corrupt?</li><li>Planning Commission: why was it abolished?</li><li>73rd Amendment: why didn't it deliver decentralization?</li></ul></div>
+      <div class="sw-fc"><div class="sw-ftitle">International Policy Failures</div><ul class="sw-fcases"><li>WHO early COVID response: what failed institutionally?</li><li>Washington Consensus: rise and collapse</li><li>British policy blunders (King & Crewe)</li><li>Green Revolution: unintended ecological consequences</li><li>Prohibition: U.S. and Indian states</li></ul></div>
+      <div class="sw-fc"><div class="sw-ftitle">Cognitive Failures</div><ul class="sw-fcases"><li>Confirmation bias — seeking only confirming evidence</li><li>Overconfidence in expert judgment</li><li>Groupthink in committees and cabinets</li><li>Survivorship bias in institutional case studies</li><li>Planning fallacy in large projects</li><li>Sunk cost: throwing good policy after bad</li></ul></div>
+      <div class="sw-fc"><div class="sw-ftitle">Systems Failures</div><ul class="sw-fcases"><li>Normal accidents in complex, tightly-coupled systems</li><li>Cascading failures vs single-point failures</li><li>Blame culture vs learning culture</li><li>Institutional drift from original mission</li><li>Elite capture over time</li></ul></div>
+      <div class="sw-fc"><div class="sw-ftitle">History of Failed Ideas</div><ul class="sw-fcases"><li>High modernism: why top-down planning so often fails</li><li>Mahalanobis model: intelligent origins, catastrophic outcomes</li><li>License Raj: rational at the time, disastrous in practice</li><li>Import substitution industrialization</li><li>Why socialist calculation failed in practice</li></ul></div>
+    </div>
+    <div class="sw-maxim"><p>Every new idea has a genealogy.<br>Every failed reform has a reason it failed.<br>Know both before you propose anything.</p></div>
+  </div>
+
+  <!-- LANGUAGES -->
+  <div class="sw-panel" id="sw-languages">
+    <div class="sw-langs">
+      <div class="sw-lang"><div class="sw-lname">English</div><div class="sw-lpri">Priority 1 · Elite institutional language</div><ul class="sw-llist"><li>Policy writing — precise, rigorous, clear</li><li>Speeches — structure, rhythm, memorable lines</li><li>Negotiation — persuasive without manipulation</li><li>Academic essays and formal reports</li><li>Read Orwell, Hitchens, Baldwin for prose</li><li>Read The Economist and The Atlantic for style</li></ul></div>
+      <div class="sw-lang"><div class="sw-lname">Hindi</div><div class="sw-lpri">Priority 2 · National political communication</div><ul class="sw-llist"><li>Conversational fluency — emotional register</li><li>Political vocabulary and speechmaking</li><li>Watch NDTV, Rajya Sabha TV daily</li><li>Read Dainik Jagran, Amar Ujala</li><li>Study major political speeches</li><li>Read Premchand in original Hindi</li></ul></div>
+      <div class="sw-lang"><div class="sw-lname">Tamil</div><div class="sw-lpri">Priority 3 · Cultural grounding & southern politics</div><ul class="sw-llist"><li>Southern political networks and legitimacy</li><li>Administrative communication</li><li>Read Dinamalar, Dinakaran</li><li>Study DMK and AIADMK political speeches</li><li>Bharatiyar, Jeyamohan — read in Tamil</li><li>Master the Thirukkural</li></ul></div>
+      <div class="sw-lang"><div class="sw-lname">Kannada</div><div class="sw-lpri">Priority 4 · Regional governance & legitimacy</div><ul class="sw-llist"><li>You are in Karnataka — use the advantage</li><li>Cultural warmth and political accessibility</li><li>Administrative communication</li><li>Read Kuvempu, Ananthamurthy</li><li>Daily Kannada news consumption</li></ul></div>
+      <div class="sw-lang"><div class="sw-lname">Bengali or Marathi</div><div class="sw-lpri">Optional · Intellectual expansion</div><ul class="sw-llist"><li>Bengali: Tagore, Bose, Marxist intellectual tradition</li><li>Marathi: Ambedkar, Phule, deep scholarship</li><li>Pick one. Learn seriously. Don't dabble.</li></ul></div>
+    </div>
+  </div>
+
+  <!-- PhD TRACK -->
+  <div class="sw-panel" id="sw-phd">
+    <p style="font-size:.87rem;opacity:.38;font-style:italic;line-height:1.9;max-width:680px;margin-bottom:2.5rem">By 38, you will have 12+ years of operational experience. Your PhD should solve a real problem you have encountered — not earn credentials. Do it to codify what you've learned and become the intellectual authority in your domain.</p>
+    <div class="sw-phd">
+      <div class="sw-pc"><div class="sw-popt">Option 1 — Strongest Fit</div><div class="sw-ptit">Demography + Aging + Urban Health Systems</div><div class="sw-pfoc">How aging societies reshape urban health infrastructure. Unique, urgent, under-studied in India. By the time you're doing this PhD, you should already be the national voice on aging policy.</div><div class="sw-pwhere">IIPS Mumbai · JNU · Duke Population Research · UPenn PSC · LSE Social Policy</div></div>
+      <div class="sw-pc"><div class="sw-popt">Option 2</div><div class="sw-ptit">Health Systems & Institutional Design</div><div class="sw-pfoc">Why healthcare institutions fail to deliver and design principles for resilience. Directly applicable to your political work. Bridges everything.</div><div class="sw-pwhere">Harvard HSPH · Johns Hopkins BSPH · LSHTM · TISS PhD</div></div>
+      <div class="sw-pc"><div class="sw-popt">Option 3</div><div class="sw-ptit">Political Economy of Healthcare Reform</div><div class="sw-pfoc">Why reforms succeed or fail. The role of coalitions, vested interests, and institutional path dependence. Puts you at the intersection of political science and health policy.</div><div class="sw-pwhere">MIT Political Science · Berkeley · Oxford · Sciences Po Paris</div></div>
+      <div class="sw-pc"><div class="sw-popt">Option 4</div><div class="sw-ptit">Public Policy & Institutional Trust</div><div class="sw-pfoc">Why citizens trust or distrust institutions, and what that means for governance reform and democratic accountability. Politically the most direct.</div><div class="sw-pwhere">Azim Premji University · TISS · CPR-affiliated · Princeton WWS</div></div>
+    </div>
+    <div class="g g3" style="margin-top:2rem">
+      <div class="gc"><div class="sw-slabel">Age 22–32</div><div style="font-size:.96rem;font-weight:600;margin-bottom:.3rem">Real-World Exposure</div><div style="font-size:.83rem;opacity:.4;line-height:1.65">BSc → TISS MHA → Operational work. Build the experience that will make your PhD matter.</div></div>
+      <div class="gc"><div class="sw-slabel">Age 30–35</div><div style="font-size:.96rem;font-weight:600;margin-bottom:.3rem">IIMB MBA</div><div style="font-size:.83rem;opacity:.4;line-height:1.65">Administrative & strategic expansion. Build the network. Begin serious public emergence.</div></div>
+      <div class="gc"><div class="sw-slabel">Age 36–42</div><div style="font-size:.96rem;font-weight:600;margin-bottom:.3rem">Practice-Integrated PhD</div><div style="font-size:.83rem;opacity:.4;line-height:1.65">You'll know the problem you're solving. The PhD becomes the intellectual scaffolding for the second half of your life.</div></div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="sw-panel" id="sw-rules">
+    <div class="sw-rules">
+      <div class="sw-rule"><div class="sw-rnum">01</div><div class="sw-rtxt">Never speak beyond your knowledge.</div><div class="sw-rsub">Depth over performance. Silence is underrated.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">02</div><div class="sw-rtxt">Always ask: what incentive is shaping this system?</div><div class="sw-rsub">Structural thinking before moral judgment. Most corruption is rational, not malicious.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">03</div><div class="sw-rtxt">Never become ideologically captured.</div><div class="sw-rsub">Principles over tribes. Reality is more complex than any -ism.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">04</div><div class="sw-rtxt">Write constantly.</div><div class="sw-rsub">Writing is thinking made visible. If you cannot write it clearly, you do not understand it.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">05</div><div class="sw-rtxt">Do not become addicted to applause.</div><div class="sw-rsub">The crowd is fickle. The approval of crowds is a slow-acting poison.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">06</div><div class="sw-rtxt">Always maintain contact with real suffering.</div><div class="sw-rsub">Elite detachment is institutional rot. Go back to the field every single month.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">07</div><div class="sw-rtxt">Remain physically disciplined.</div><div class="sw-rsub">The body is governance infrastructure. Neglect it and everything else degrades.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">08</div><div class="sw-rtxt">Study failure as intensely as success.</div><div class="sw-rsub">The graveyard of reformers is full of people who didn't know their history well enough.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">09</div><div class="sw-rtxt">Update your beliefs when evidence demands it.</div><div class="sw-rsub">Changing your mind is not weakness. Clinging to a wrong position to save face is.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">10</div><div class="sw-rtxt">Know how institutions die.</div><div class="sw-rsub">Elite capture, mission drift, succession failure, ideological ossification. Know the symptoms early.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">11</div><div class="sw-rtxt">Actively seek people who disagree with you.</div><div class="sw-rsub">The most dangerous intellectual environment is one where everyone agrees with you.</div></div>
+      <div class="sw-rule"><div class="sw-rnum">12</div><div class="sw-rtxt">Never let political ambition corrupt your analysis.</div><div class="sw-rsub">The moment you distort evidence to fit a political position, you have become what you opposed.</div></div>
+    </div>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div class="sw-panel" id="sw-watchlist">
+    <p style="font-size:.86rem;opacity:.33;font-style:italic;margin-bottom:2rem">Track these domains for life. Monthly scan. Annual deep-dive. Not obsessively — but with discipline.</p>
+    <div class="sw-watch">
+      <div class="sw-wi"><div class="sw-wdom">Aging</div><ul class="sw-wsigs"><li>Fertility rates — state-level, India</li><li>Longevity science breakthroughs</li><li>Elder-care infrastructure gaps</li><li>Pension adequacy and reform</li><li>Japan & Korea policy experiments</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Healthcare</div><ul class="sw-wsigs"><li>AI diagnostics & SaMD regulation</li><li>Ayushman Bharat outcomes data</li><li>Hospital systems reform</li><li>Drug pricing and Jan Aushadhi</li><li>Mental health policy developments</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Politics & Governance</div><ul class="sw-wsigs"><li>Federalism: center-state tensions</li><li>Electoral system reform debates</li><li>Civil services quality & incentives</li><li>Anti-corruption outcomes</li><li>Local governance effectiveness</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Ecology</div><ul class="sw-wsigs"><li>Groundwater depletion — India</li><li>Urban heat stress and mortality</li><li>Air quality trends</li><li>Climate migration patterns</li><li>IPCC updates</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Economics</div><ul class="sw-wsigs"><li>Labour market informality</li><li>Inequality — Gini and Palma trends</li><li>Automation impact on employment</li><li>Public finance and fiscal deficit</li><li>RBI monetary policy decisions</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Technology</div><ul class="sw-wsigs"><li>AI governance frameworks</li><li>Biotech ethics — CRISPR etc.</li><li>Health informatics standards</li><li>Surveillance and civil liberties</li><li>Digital public infrastructure</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Society</div><ul class="sw-wsigs"><li>Loneliness and social isolation</li><li>Institutional trust trends</li><li>Internal migration patterns</li><li>Marriage and fertility decline</li><li>Caste and class mobility</li></ul></div>
+      <div class="sw-wi"><div class="sw-wdom">Urbanism</div><ul class="sw-wsigs"><li>Housing affordability crisis</li><li>Public transit quality</li><li>Urban resilience to climate</li><li>Slum upgrading outcomes</li><li>Municipal finance reform</li></ul></div>
+    </div>
+    <div class="sw-maxim"><p>The goal is not expertise in one domain.<br>It is the capacity to see how all these domains breathe together —<br>and to act wisely at their intersection.<br><br>That is what makes someone genuinely formidable.</p></div>
+  </div>
+  <!-- BEYOND V2 -->
+  <div class="sw-panel" id="sw-v3">
+    <p style="font-size:.95rem;opacity:.5;font-style:italic;line-height:2;max-width:740px;margin-bottom:3rem">You have finished the foundation. You can read a CAG report and see what it conceals. You can run a regression on NFHS microdata. You understand why states fail and why reforms don't. You've read Ambedkar, Dostoevsky, Kuhn, Gawande, Scott, Kahneman.<br><br>Now comes something different. Not more breadth — deeper cuts. Not more reading — original production. Not studying systems — operating inside them.</p>
+
+    <div class="sw-subtabs">
+      <button class="sw-stab active" onclick="swSub('v3','primary',this)">Primary Sources</button>
+      <button class="sw-stab" onclick="swSub('v3','depth',this)">Domain Mastery</button>
+      <button class="sw-stab" onclick="swSub('v3','adversarial',this)">Adversarial Reading</button>
+      <button class="sw-stab" onclick="swSub('v3','production',this)">Production</button>
+      <button class="sw-stab" onclick="swSub('v3','fieldwork',this)">Deep Fieldwork</button>
+      <button class="sw-stab" onclick="swSub('v3','methods',this)">Advanced Methods</button>
+      <button class="sw-stab" onclick="swSub('v3','political',this)">Political Entry</button>
+      <button class="sw-stab" onclick="swSub('v3','canon',this)">The Deep Canon</button>
     </div>
 
-    <div class="category-page" id="other-writing-page">
-        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
-        <h2 class="category-title illuminated">& Other Writing</h2>
-        
-        <!-- Other Writing Categories -->
-        <div style="margin-bottom: 3rem; display: flex; gap: 2rem; flex-wrap: wrap;">
-            <a href="#" class="illuminated" onclick="showOtherCategory('film'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Film Criticism</a>
-            <a href="#" class="illuminated" onclick="showOtherCategory('fiction'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Fiction</a>
-            <a href="#" class="illuminated" onclick="showOtherCategory('philosophy'); return false;" style="font-size: 1.1rem; color: #f8f8f6; text-decoration: none; opacity: 0.7; transition: opacity 0.3s;">Philosophy</a>
+    <!-- PRIMARY SOURCES -->
+    <div class="sw-spanel active" id="v3-primary">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">Stop reading books about things. Read the original documents, data, legislation, judgments, and scholarship. This is where the real information lives — and where almost nobody goes.</p>
+      <div class="sw-rdgrid">
+        <div>
+          <div class="sw-dtitle">Health Policy — Original Documents</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">National Health Policy 2017</span><span class="sw-bauth">Full text — annotate every paragraph</span></li>
+            <li class="sw-book star"><span class="sw-btitle">NHM Framework for Implementation</span><span class="sw-bauth">Ministry of Health — read operationally</span></li>
+            <li class="sw-book"><span class="sw-btitle">Ayushman Bharat AB-PMJAY Guidelines</span><span class="sw-bauth">NHA — all operational circulars</span></li>
+            <li class="sw-book"><span class="sw-btitle">NABH Standards</span><span class="sw-bauth">Full accreditation standards — understand what they demand</span></li>
+            <li class="sw-book"><span class="sw-btitle">CDSCO Drug Approval Dossiers</span><span class="sw-bauth">Sample 5 major drug approvals — understand what regulators actually do</span></li>
+            <li class="sw-book"><span class="sw-btitle">IRDAI Health Insurance Regulations</span><span class="sw-bauth">Full regulatory text</span></li>
+            <li class="sw-book star"><span class="sw-btitle">WHO Health Systems Framework</span><span class="sw-bauth">The 6 building blocks — primary text</span></li>
+            <li class="sw-book"><span class="sw-btitle">Lancet India Series</span><span class="sw-bauth">Every major series — tuberculosis, NCDs, mental health, maternal health</span></li>
+          </ul>
         </div>
-
-        <!-- Film Criticism -->
-        <div id="other-film" class="other-category">
-            <ul class="work-list">
-                <li class="work-item">
-                    <h3 class="work-title"><a href="#" class="illuminated">Film Review Title</a></h3>
-                    <p class="work-meta illuminated">Date</p>
-                    <p class="work-description illuminated">Brief description or excerpt from the review.</p>
-                </li>
-            </ul>
+        <div>
+          <div class="sw-dtitle">Governance — Original Documents</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">Constitution of India</span><span class="sw-bauth">Every article — not Laxmikanth's summary. The actual text.</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Constituent Assembly Debates</span><span class="sw-bauth">Full text — especially Ambedkar, Nehru, Patel. Available free online.</span></li>
+            <li class="sw-book"><span class="sw-btitle">Finance Commission Reports</span><span class="sw-bauth">14th and 15th — read the dissents too</span></li>
+            <li class="sw-book"><span class="sw-btitle">Supreme Court judgments — health right</span><span class="sw-bauth">Paschim Banga, CESC, Mohini Jain — full text</span></li>
+            <li class="sw-book star"><span class="sw-btitle">CAG Reports on NHM</span><span class="sw-bauth">2011, 2017, 2022 — compare across years</span></li>
+            <li class="sw-book"><span class="sw-btitle">Parliamentary Standing Committee Reports</span><span class="sw-bauth">Health & Family Welfare committee — last 5 years</span></li>
+            <li class="sw-book"><span class="sw-btitle">Election Commission Reports</span><span class="sw-bauth">Model code, electoral rolls, funding — primary documents</span></li>
+          </ul>
         </div>
-
-        <!-- Fiction -->
-        <div id="other-fiction" class="other-category" style="display: none;">
-            <ul class="work-list">
-                <li class="work-item">
-                    <h3 class="work-title"><a href="#" class="illuminated">Story Title</a></h3>
-                    <p class="work-meta illuminated">Date</p>
-                    <p class="work-description illuminated">Brief description or excerpt from the story.</p>
-                </li>
-            </ul>
+        <div>
+          <div class="sw-dtitle">Data — Work the Numbers Yourself</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">NFHS-5 Microdata</span><span class="sw-bauth">Download, clean, analyze — do not use summary tables</span></li>
+            <li class="sw-book star"><span class="sw-btitle">SRS Statistical Reports</span><span class="sw-bauth">2010–2022 — build your own mortality trends</span></li>
+            <li class="sw-book"><span class="sw-btitle">HMIS / NHM Dashboard</span><span class="sw-bauth">District-level data — find the anomalies</span></li>
+            <li class="sw-book"><span class="sw-btitle">Census 2011 + House Listing</span><span class="sw-bauth">District-level tables — infrastructure, amenities, aging</span></li>
+            <li class="sw-book"><span class="sw-btitle">RBI DBIE Database</span><span class="sw-bauth">State finances — build a cross-state fiscal health model</span></li>
+            <li class="sw-book"><span class="sw-btitle">PLFS Annual Reports</span><span class="sw-bauth">Labour force — informality, wages, sectors</span></li>
+            <li class="sw-book star"><span class="sw-btitle">UN WPP 2024 Detailed Data</span><span class="sw-bauth">Age-sex structure projections for India and states</span></li>
+          </ul>
         </div>
-
-        <!-- Philosophy -->
-        <div id="other-philosophy" class="other-category" style="display: none;">
-            <ul class="work-list">
-                <li class="work-item">
-                    <h3 class="work-title"><a href="#" class="illuminated">Essay Title</a></h3>
-                    <p class="work-meta illuminated">Date</p>
-                    <p class="work-description illuminated">Exploratory notes and philosophical reflections.</p>
-                </li>
-            </ul>
+        <div>
+          <div class="sw-dtitle">Academic Journals — Read Weekly</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Lancet</span><span class="sw-bauth">Every India-relevant article — build an annotated database</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Population and Development Review</span><span class="sw-bauth">The best demography journal — read every issue</span></li>
+            <li class="sw-book"><span class="sw-btitle">Health Policy and Planning</span><span class="sw-bauth">Oxford — systems, reform, implementation</span></li>
+            <li class="sw-book"><span class="sw-btitle">Economic & Political Weekly</span><span class="sw-bauth">Every issue — India's best critical policy journal</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The India Forum</span><span class="sw-bauth">Every article — serious, non-partisan, deeply Indian</span></li>
+            <li class="sw-book"><span class="sw-btitle">Journal of Development Economics</span><span class="sw-bauth">Methods and empirics — India papers especially</span></li>
+            <li class="sw-book"><span class="sw-btitle">Demography</span><span class="sw-bauth">The flagship journal of your PhD field</span></li>
+          </ul>
         </div>
+      </div>
     </div>
 
-    <div class="category-page" id="about-page">
-        <a href="#" class="back-link illuminated" onclick="navigateHome(); return false;">← Home</a>
-        <h2 class="category-title illuminated">About</h2>
-        <div style="line-height: 1.9; opacity: 0.85; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.01em;">
-            <p class="illuminated" style="margin-bottom: 2rem;">
-                [Your 3-4 sentence professional bio will go here. Include your background, current focus, and what drives your work.]
-            </p>
-            
-            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Skills & Tools</h3>
-            <p class="illuminated" style="margin-bottom: 2rem;">
-                R · Statistics · Data Analysis · Public Health Research · Policy Analysis · Data Visualization
-            </p>
-            
-            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Core Interests</h3>
-            <p class="illuminated" style="margin-bottom: 2rem;">
-                Health systems · Climate-health intersections · Institutional design · Welfare policy · Cognition and decision-making
-            </p>
-            
-            <h3 class="illuminated" style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; margin-top: 3rem;">Contact</h3>
-            <p class="illuminated">
-                [Your email] · [LinkedIn/GitHub if applicable]
-            </p>
+    <!-- DOMAIN MASTERY -->
+    <div class="sw-spanel" id="v3-depth">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">Pick two domains and go so deep that you become a genuine reference point. Not "knows a lot about aging" — but "the person serious people call when they need to understand Indian aging policy." This takes years of focused accumulation.</p>
+      <div class="sw-fail">
+        <div class="sw-fc">
+          <div class="sw-ftitle">Domain 1 — Aging & Demography (Your Core)</div>
+          <ul class="sw-fcases">
+            <li>Read every major paper on Indian demographic transition — IIPS working papers, papers by P.N. Mari Bhat, Christophe Guilmoto, K.S. James</li>
+            <li>Master the mathematics of stable population theory — Preston et al. exercises, all of them</li>
+            <li>Build a complete database of Indian aging indicators: state-wise, 1981–2025</li>
+            <li>Read Japan's entire Long-Term Care Insurance policy evolution 1997–2024 — the reforms, the crises, the adaptations</li>
+            <li>Study South Korea's fertility collapse in academic depth: Bongaarts, Sobotka, Kohler on lowest-low fertility</li>
+            <li>Read the complete WHO World Report on Ageing and Health 2015 — every chapter, every citation</li>
+            <li>Understand Singapore's CPF + eldercare model — not as a success story but as a design system with tradeoffs</li>
+            <li>Write a 10,000-word original analysis: "What will Indian aging look like in 2050, state by state, and what institutions don't yet exist that will need to?"</li>
+          </ul>
         </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Domain 2 — Health Systems & Institutional Reform (Your Lever)</div>
+          <ul class="sw-fcases">
+            <li>Read the complete academic literature on community health workers — ASHA, CHW programs globally, Bhore Committee 1946</li>
+            <li>Master the health financing literature: Wagstaff, van Doorslaer, Xu on catastrophic health expenditure</li>
+            <li>Study every major Indian health scheme in forensic detail — RSBY, MGNREGS health linkages, PM-JAY, JSSK, NHM — design, implementation, outcomes, gaps</li>
+            <li>Read the Bhore Committee Report 1946 in full — it is astonishing how much was already understood</li>
+            <li>Study Thailand's Universal Coverage Scheme — how they achieved it, what it cost, what it didn't solve</li>
+            <li>Read Roberts et al. "Getting Health Reform Right" cover to cover, then apply every framework to one Indian state</li>
+            <li>Build a comprehensive district-level health systems scorecard for Karnataka or Tamil Nadu using HMIS and NFHS data</li>
+            <li>Write a 10,000-word original analysis: "Why has India's primary healthcare system failed to become the backbone of healthcare delivery, and what would it take to change that?"</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Domain 3 — Political Economy of Reform (Your Context)</div>
+          <ul class="sw-fcases">
+            <li>Read every major paper on Indian state capacity: Pritchett, Woolcock, Pande, Banerjee on bureaucratic quality</li>
+            <li>Study the political economy of health reform — who wins, who loses, why reform gets blocked</li>
+            <li>Read Judith Tendler's "Good Government in the Tropics" — the best book on why some developing-country bureaucracies work</li>
+            <li>Study the history of Tamil Nadu's health system — why it consistently outperforms — DMK social policy, TANGEDCO, CMCHIS</li>
+            <li>Read Acemoglu's technical papers on institutions and growth — not just the book, the academic work</li>
+            <li>Study the making of the 73rd Amendment — parliamentary debates, committee reports, what Rajiv Gandhi actually wanted vs what emerged</li>
+            <li>Build a comparative analysis: Kerala vs Tamil Nadu vs Rajasthan on health outcomes — what political economy explains the differences?</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Depth Practice Rules</div>
+          <ul class="sw-fcases">
+            <li>Every month: read 3 academic papers in your core domains. Summarize the method, the finding, the limitation.</li>
+            <li>Every quarter: write one original 2,000-word analysis of something in your domain no one has written about recently</li>
+            <li>Every year: produce one piece of work — analysis, data project, policy note — that you would be proud to share with a serious researcher</li>
+            <li>Build a personal database of every major study, report, and data source in your domains — annotated, cross-referenced, accessible</li>
+            <li>Test your depth: can you answer a hard question in your domain without Google? If not, go deeper.</li>
+          </ul>
+        </div>
+      </div>
     </div>
 
-    <script>
-        // Cursor tracking - precise movement
-        const cursor = document.getElementById('cursor');
-        let mouseX = 0, mouseY = 0;
-        let lastMouseX = 0, lastMouseY = 0;
-        let isMoving = false;
-        let moveTimeout;
+    <!-- ADVERSARIAL READING -->
+    <div class="sw-spanel" id="v3-adversarial">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">Read things specifically to defeat them. Find the weakest point in the best argument. This is what separates someone who has read widely from someone who can think. Every position you hold should have survived serious attack.</p>
+      <div class="sw-innov">
+        <div class="sw-ic">
+          <div class="sw-ictitle">Steel-Man Before You Attack</div>
+          <div class="sw-icdesc">Before you criticize any position, you must be able to state it more convincingly than its proponents do. If you cannot, you don't understand it yet.</div>
+          <div class="sw-icprac">Practice: Take any policy you oppose. Write 500 words making the strongest possible case for it. Only then write your critique. Do this monthly.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Attack Your Own Positions</div>
+          <div class="sw-icdesc">Every major belief you hold — about health systems, governance, political economy — must survive an attack from you. If it can't, revise it.</div>
+          <div class="sw-icprac">Quarterly exercise: Pick one thing you believe strongly. Write the best possible case against it. What would need to be true for you to be wrong?</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Read the Opposition Seriously</div>
+          <div class="sw-icdesc">Read the best right-wing economists seriously. Read the best libertarian critiques of government seriously. Read the best critiques of universal health coverage seriously. Not to agree — to be immunized.</div>
+          <div class="sw-icprac">Read: Hayek's "The Use of Knowledge in Society" (essay). Milton Friedman's "Free to Choose" (core argument). Deepak Lal's critique of dirigisme. Then engage with them honestly.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Find the Empirical Weaknesses</div>
+          <div class="sw-icdesc">Every major empirical claim in your field has been contested. Know the contestation. "Does economic growth reduce inequality?" — know both sides. "Does universal health coverage improve outcomes?" — know the studies that question it.</div>
+          <div class="sw-icprac">For each of your five core beliefs: find three papers that challenge the evidence base. Summarize their critique. Update your position accordingly.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">The Adversarial Reading List</div>
+          <div class="sw-icdesc">Books that will challenge your instincts and make you stronger for it.</div>
+          <div class="sw-icprac">Seeing Like a State (you've read it — now read its critics). The Elusive Quest for Growth (Easterly). The White Man's Burden (Easterly). In Defense of Global Capitalism (Norberg). The Rational Optimist (Matt Ridley). Why Liberalism Failed (Deneen — from the right). Read them to be challenged, not converted.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Debate the Hardest Questions</div>
+          <div class="sw-icdesc">Force yourself to argue positions you find difficult. This is the fastest way to find the gaps in your thinking.</div>
+          <div class="sw-icprac">Monthly: Pick one hard question. "Should India privatize tertiary healthcare?" "Is universal basic income better than targeted welfare?" "Is federalism the wrong structure for India's health system?" Argue both sides in writing.</div>
+        </div>
+      </div>
+    </div>
 
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            
-            // Update cursor position immediately (precise)
-            cursor.style.left = mouseX + 'px';
-            cursor.style.top = mouseY + 'px';
-            
-            // Detect movement
-            if (Math.abs(mouseX - lastMouseX) > 1 || Math.abs(mouseY - lastMouseY) > 1) {
-                isMoving = true;
-                clearTimeout(moveTimeout);
-                moveTimeout = setTimeout(() => {
-                    isMoving = false;
-                }, 50);
-            }
-            
-            lastMouseX = mouseX;
-            lastMouseY = mouseY;
-        });
+    <!-- PRODUCTION -->
+    <div class="sw-spanel" id="v3-production">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">Reading is input. Production is the only measure of whether it became understanding. At this level, you stop consuming and start creating things that didn't exist before. This is what builds a public reputation and an intellectual identity.</p>
+      <div class="sw-innov">
+        <div class="sw-ic">
+          <div class="sw-ictitle">The Writing Archive — Go Public</div>
+          <div class="sw-icdesc">Everything you've written so far has been for yourself. Now start writing for others. Your first 50 public pieces will be rough. Write them anyway. The 51st will be different.</div>
+          <div class="sw-icprac">Targets: 1 Substack or blog post monthly. Submit to The India Forum, EPW, or The Wire quarterly. Submit to a peer-reviewed journal annually by TISS. Build a public body of work before you enter formal politics — it becomes your intellectual credential.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Original Data Projects</div>
+          <div class="sw-icdesc">Build things with data that haven't been built. A dashboard tracking Indian aging indicators by district. A model projecting state-wise eldercare infrastructure gaps in 2040. An analysis of ASHA worker retention rates across states. Things policymakers will actually use.</div>
+          <div class="sw-icprac">One original data project per year. Make it public on GitHub. Write it up as a policy brief. Send it to relevant ministries, think tanks, and researchers. This is how you build a reputation before you have institutional power.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Policy Briefs for Real Audiences</div>
+          <div class="sw-icdesc">Not academic papers. Not blog posts. Documents that decision-makers can read in 10 minutes and act on. Problem. Evidence. Options. Recommendation. This is the hardest form of writing because it requires total clarity.</div>
+          <div class="sw-icprac">Write one serious policy brief per quarter. Identify the real audience before you write. Who would actually use this? What do they need to know? Send it to them when it's done. Follow up. This is how policy influence actually works.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">The Long Thesis — Your First Major Work</div>
+          <div class="sw-icdesc">At some point between TISS and your mid-30s, you must write one substantial, original piece of work — 15,000–30,000 words — that represents your thinking on a major problem. Not a dissertation. A manifesto-with-evidence.</div>
+          <div class="sw-icprac">Candidates: "The Political Economy of India's Aging Crisis: What Institutions We Need and Why We Don't Have Them." "Primary Healthcare Reform in India: Why Every Attempt Has Failed and What a Different Approach Would Look Like." This document will define you intellectually for a decade.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Speeches That Actually Say Something</div>
+          <div class="sw-icdesc">Most political speeches say nothing. Yours must be different — technically grounded, morally serious, and publicly accessible at the same time. This combination is extremely rare and extremely powerful.</div>
+          <div class="sw-icprac">Write and deliver 4 serious speeches per year. Each must contain: one piece of data most people don't know, one historical parallel that reframes the issue, one moral claim defended with evidence, one concrete proposal. Record them. Build a library.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Build the Institution — Even Before You Have Power</div>
+          <div class="sw-icdesc">Start creating the organizational skeleton of what you want to build — even if it's just a research collective, a reading group, a newsletter, or a network. The habit of institution-building must begin now, not when you have resources.</div>
+          <div class="sw-icprac">By end of TISS: run a working group on aging and health policy. Convene 10 serious people. Produce one collaborative report. This is how you test whether you can lead — not in a classroom, but by actually organizing people around an idea.</div>
+        </div>
+      </div>
+    </div>
 
-        // Particle trail - only when moving
-        let particleCount = 0;
-        const maxParticles = 0; // Disabled particles
+    <!-- DEEP FIELDWORK -->
+    <div class="sw-spanel" id="v3-fieldwork">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">The v2 fieldwork was observational. You visited, watched, took notes. The v3 fieldwork is embedded — you are inside the system, not watching it from outside. This is where real understanding is forged.</p>
+      <div class="sw-fail">
+        <div class="sw-fc">
+          <div class="sw-ftitle">Embedded Work</div>
+          <ul class="sw-fcases">
+            <li>Shadow a District Health Officer for one full month — not one day, one month. Understand what their actual day looks like, what decisions they make, what pressures they face</li>
+            <li>Work in a public hospital administration office for one month — understand procurement, staffing, supply chain at the operational level</li>
+            <li>Spend two weeks in a high-functioning PHC and two weeks in a failing one — document exactly what is different</li>
+            <li>Stay in a village with low health indicators for two weeks — not as a researcher, as a resident. Understand why people don't use services that are theoretically available</li>
+            <li>Work in a gram panchayat office during NREGS wage payment season — see how money actually flows, where it stops, who takes what</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Political Fieldwork</div>
+          <ul class="sw-fcases">
+            <li>Work on a state election campaign for a candidate you respect — not in communications, in booth management and voter outreach. Understand how votes are actually won</li>
+            <li>Attend a full gram sabha meeting in a village — not as a visitor, as a participant. Understand how local democracy actually functions vs how it's supposed to</li>
+            <li>Attend an MLA's constituency office hours for one full day — watch every interaction. What do people ask for? What can the MLA actually do?</li>
+            <li>Spend one week following a senior IAS officer — with permission, observe their actual decisions and the constraints they face</li>
+            <li>Attend district collector's review meetings if possible — see how the state apparatus actually coordinates</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Aging-Specific Fieldwork</div>
+          <ul class="sw-fcases">
+            <li>Spend one month volunteering at an old-age home — not visiting, living alongside. Understand elder loneliness, institutional care's limits, dignity in aging</li>
+            <li>Interview 50 people above age 70 across rural and urban settings — about health, family, money, loneliness, what they need that doesn't exist</li>
+            <li>Shadow a palliative care team for one week — understand end-of-life care in India, what families face, what the system provides</li>
+            <li>Interview 20 family caregivers of elderly people — understand the invisible labor of care, financial strain, emotional cost</li>
+            <li>Visit Japan or South Korea if possible — spend two weeks in their elder care facilities. See what it looks like when a society has actually built these systems</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">The Fieldwork Rule</div>
+          <ul class="sw-fcases">
+            <li>Every fieldwork experience must produce a written product within 7 days — not notes, a proper reflection of 1,500+ words</li>
+            <li>Every reflection must answer: What did I see that contradicted what I believed? What question does this open that I cannot yet answer?</li>
+            <li>Build a fieldwork archive — these documents will be the raw material of your PhD and your political vision</li>
+            <li>Never use fieldwork as anecdote. Use it to interrogate your quantitative understanding and your theoretical frameworks</li>
+          </ul>
+        </div>
+      </div>
+    </div>
 
-        // Illumination effect - more intense
-        const illuminatedElements = document.querySelectorAll('.illuminated');
-        
-        document.addEventListener('mousemove', (e) => {
-            illuminatedElements.forEach(element => {
-                const rect = element.getBoundingClientRect();
-                const elementCenterX = rect.left + rect.width / 2;
-                const elementCenterY = rect.top + rect.height / 2;
-                
-                const distance = Math.sqrt(
-                    Math.pow(e.clientX - elementCenterX, 2) + 
-                    Math.pow(e.clientY - elementCenterY, 2)
-                );
-                
-                const maxDistance = 200;
-                
-                if (distance < maxDistance) {
-                    const intensity = 1 - (distance / maxDistance);
-                    
-                    // Calculate color based on intensity - more dramatic shift
-                    const deepRed = { r: 139, g: 64, b: 73 };
-                    const mutedGold = { r: 184, g: 149, b: 106 };
-                    const pearl = { r: 248, g: 248, b: 246 };
-                    
-                    const r = Math.round(pearl.r + (deepRed.r - pearl.r) * intensity * 0.5 + (mutedGold.r - pearl.r) * intensity * 0.4);
-                    const g = Math.round(pearl.g + (deepRed.g - pearl.g) * intensity * 0.5 + (mutedGold.g - pearl.g) * intensity * 0.4);
-                    const b = Math.round(pearl.b + (deepRed.b - pearl.b) * intensity * 0.5 + (mutedGold.b - pearl.b) * intensity * 0.4);
-                    
-                    element.style.color = `rgb(${r}, ${g}, ${b})`;
-                    element.style.textShadow = `
-                        0 0 ${30 * intensity}px rgba(139, 64, 73, ${0.6 * intensity}),
-                        0 0 ${50 * intensity}px rgba(184, 149, 106, ${0.5 * intensity}),
-                        0 0 ${80 * intensity}px rgba(184, 149, 106, ${0.3 * intensity})
-                    `;
-                } else {
-                    element.style.color = '#f8f8f6';
-                    element.style.textShadow = 'none';
-                }
-            });
-        });
+    <!-- ADVANCED METHODS -->
+    <div class="sw-spanel" id="v3-methods">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">You have basic quantitative literacy from v2. Now you need the methods that let you produce original analysis — not summarize others' findings, but generate new knowledge from data. These are the tools of the PhD and the think-tank analyst.</p>
+      <div class="sw-fail">
+        <div class="sw-fc">
+          <div class="sw-ftitle">Econometrics — Go Deeper</div>
+          <ul class="sw-fcases">
+            <li>Master difference-in-differences design — when it works, when it doesn't, what assumptions it requires</li>
+            <li>Regression discontinuity — understand it well enough to design a study using it</li>
+            <li>Instrumental variables — the intuition, the mechanics, valid and invalid instruments</li>
+            <li>Synthetic control methods — for policy evaluation when RCTs are impossible</li>
+            <li>Panel data methods — fixed effects, random effects, when each is appropriate</li>
+            <li>Work through Angrist & Pischke "Mastering Metrics" chapter by chapter with R code</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Demographic Methods — Master Your Field</div>
+          <ul class="sw-fcases">
+            <li>Life table construction from scratch — direct and indirect methods</li>
+            <li>Population projection — cohort-component method, implement it in R</li>
+            <li>Decomposition analysis — Kitagawa decomposition, Das Gupta decomposition</li>
+            <li>Event history analysis / survival analysis — Cox models, competing risks</li>
+            <li>Spatial demography — geographic clustering of health and demographic outcomes</li>
+            <li>Work through Preston et al. fully — every exercise, every formula</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Qualitative Methods — Rigorous, Not Anecdotal</div>
+          <ul class="sw-fcases">
+            <li>Process tracing — tracing causal mechanisms through documentary evidence</li>
+            <li>Comparative case study design — Mill's methods, most-similar and most-different systems</li>
+            <li>Elite interviewing — how to interview politicians, bureaucrats, and experts to get real information</li>
+            <li>Document analysis — reading policy documents, committee reports, and court judgments as data</li>
+            <li>Read: "Designing Social Inquiry" (King, Keohane, Verba) — the standard methodology text</li>
+          </ul>
+        </div>
+        <div class="sw-fc">
+          <div class="sw-ftitle">Systems Modeling</div>
+          <ul class="sw-fcases">
+            <li>System dynamics — feedback loops, stocks and flows, Vensim or R implementation</li>
+            <li>Agent-based modeling basics — when systems behave in ways aggregate models miss</li>
+            <li>Health systems modeling — disease burden projections, financing gap analysis</li>
+            <li>Scenario modeling — translating demographic projections into institutional demand</li>
+            <li>Read: "Thinking in Systems" (Meadows) — then implement a model of India's aging healthcare gap</li>
+          </ul>
+        </div>
+      </div>
+    </div>
 
-        // Work section navigation
-        function showWorkSection(section) {
-            const sections = document.querySelectorAll('.work-section');
-            sections.forEach(s => s.style.display = 'none');
-            document.getElementById('work-' + section).style.display = 'block';
-        }
+    <!-- POLITICAL ENTRY -->
+    <div class="sw-spanel" id="v3-political">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">You have built the intellectual foundation. Now you must begin the political formation in earnest. Not reading about politics — doing politics. This is where most intellectuals stop. You must not stop here.</p>
+      <div class="sw-innov">
+        <div class="sw-ic">
+          <div class="sw-ictitle">Build Political Relationships — Not Networks</div>
+          <div class="sw-icdesc">A network is a collection of contacts. A political relationship is a mutual investment of trust built over years. You need 30–40 people across sectors who trust your judgment and know your values. This cannot be manufactured — it must be grown.</div>
+          <div class="sw-icprac">By end of TISS: Know personally — 5 elected representatives (any level), 10 senior civil servants, 10 academics or researchers in your domains, 5 journalists covering health and governance, 5 business figures with serious public engagement. Not on LinkedIn — actually know them.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Choose Your Political Home — Deliberately</div>
+          <div class="sw-icdesc">You are center-left with technocratic instincts. That is a coherent and defensible position. But you must now choose which specific political current within that broad space — and why. Drifting is dangerous. Knowing your exact position is power.</div>
+          <div class="sw-icprac">Write a 2,000-word document: "My political philosophy and why." Cover: what you believe about equality, state capacity, markets, rights, caste, federalism, religion in public life. This document is for you only — but it must exist. Review and revise annually.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Develop Your Political Reputation Early</div>
+          <div class="sw-icdesc">Political reputation is built before you run for anything. It is built through sustained, serious public engagement on real issues. Not social media virality — actual respect among people who matter in your field.</div>
+          <div class="sw-icprac">By 30: be the person serious people think of when health policy, aging, or institutional reform comes up in your region. This means: consistent public writing, conference presentations, policy contributions, media appearances on substantive issues — not controversy, competence.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Understand Electoral Politics From Inside</div>
+          <div class="sw-icdesc">There is a vast gap between understanding politics analytically and understanding how elections are actually won. You must bridge this gap before you stand for anything.</div>
+          <div class="sw-icprac">Work on at least two election campaigns before your 35th birthday — one local, one state. Not in communications — in ground operations. Booth management, voter data, canvassing. Understand how political machines actually function. This knowledge cannot be learned from books.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">The Political Immunization Program</div>
+          <div class="sw-icdesc">Politics will try to corrupt you in specific, predictable ways. You must understand the mechanisms of corruption before you are inside them.</div>
+          <div class="sw-icprac">Study in depth: Robert Caro on LBJ's corruption and idealism simultaneously. The Emergency — how intelligent, sincere people rationalized it. The careers of politicians who started clean and ended compromised — what were the specific decision points? Build a list of your own red lines before you need them.</div>
+        </div>
+        <div class="sw-ic">
+          <div class="sw-ictitle">Your Political Manifesto — Draft One Now</div>
+          <div class="sw-icdesc">Not for publication. Not yet. But a serious document that answers: what would I do if I had power? In health, governance, aging, institutions. What are the three things I would change in five years? What are the five I would build in twenty?</div>
+          <div class="sw-icprac">Write it at 25. Revise it at 30. Revise again at 35. By the time you stand for office, this document — though never published — will have been the invisible backbone of every speech, every policy position, every decision you've made publicly. The discipline of writing it is the preparation.</div>
+        </div>
+      </div>
+    </div>
 
-        // Other Writing category navigation
-        function showOtherCategory(category) {
-            const categories = document.querySelectorAll('.other-category');
-            categories.forEach(c => c.style.display = 'none');
-            document.getElementById('other-' + category).style.display = 'block';
-        }
+    <!-- THE DEEP CANON -->
+    <div class="sw-spanel" id="v3-canon">
+      <p style="font-size:.87rem;opacity:.4;font-style:italic;line-height:1.85;max-width:660px;margin-bottom:2rem">These are the books and works that separate someone who is well-read from someone who has genuinely grappled with the deepest questions in their field. Most are difficult. All are worth it. Return to them repeatedly — they reveal more each time.</p>
+      <div class="sw-rdgrid">
+        <div>
+          <div class="sw-dtitle">The Hardest Political Theory</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Origins of Political Order</span><span class="sw-bauth">Francis Fukuyama — Vol 1 & 2</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Political Order and Political Decay</span><span class="sw-bauth">Francis Fukuyama</span></li>
+            <li class="sw-book"><span class="sw-btitle">The Art of Being Governed</span><span class="sw-bauth">James C. Scott</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Weapons of the Weak</span><span class="sw-bauth">James C. Scott — the deepest work on power from below</span></li>
+            <li class="sw-book"><span class="sw-btitle">Domination and the Arts of Resistance</span><span class="sw-bauth">James C. Scott</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Passions and the Interests</span><span class="sw-bauth">Albert Hirschman — how capitalism was justified</span></li>
+            <li class="sw-book"><span class="sw-btitle">Exit, Voice, and Loyalty</span><span class="sw-bauth">Albert Hirschman — essential for institutional design</span></li>
+            <li class="sw-book"><span class="sw-btitle">The Rhetoric of Reaction</span><span class="sw-bauth">Albert Hirschman — how conservatives argue against reform</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sw-dtitle">The Deepest Development Economics</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Elusive Quest for Growth</span><span class="sw-bauth">William Easterly — the most important critique of development aid</span></li>
+            <li class="sw-book"><span class="sw-btitle">Escape from the Village</span><span class="sw-bauth">Lant Pritchett</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Good Government in the Tropics</span><span class="sw-bauth">Judith Tendler — why some developing bureaucracies work</span></li>
+            <li class="sw-book"><span class="sw-btitle">Institutional Economics</span><span class="sw-bauth">Douglass North — the full technical work</span></li>
+            <li class="sw-book"><span class="sw-btitle">Violence and Social Orders</span><span class="sw-bauth">North, Wallis, Weingast</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Tyranny of Experts</span><span class="sw-bauth">William Easterly — technocracy vs rights</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sw-dtitle">The Deepest Indian Scholarship</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Argumentative Indian</span><span class="sw-bauth">Amartya Sen</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Omnivore's India</span><span class="sw-bauth">Ashutosh Varshney — ethnic conflict and economic growth</span></li>
+            <li class="sw-book"><span class="sw-btitle">Ethnic Conflict and Civic Life</span><span class="sw-bauth">Ashutosh Varshney</span></li>
+            <li class="sw-book star"><span class="sw-btitle">When Crime Pays</span><span class="sw-bauth">Milan Vaishnav — criminal politicians, full academic work</span></li>
+            <li class="sw-book"><span class="sw-btitle">Our Films Their Films</span><span class="sw-bauth">Satyajit Ray — culture as political understanding</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Castes of Mind</span><span class="sw-bauth">Nicholas Dirks — caste as colonial construction</span></li>
+            <li class="sw-book"><span class="sw-btitle">The Caste Question</span><span class="sw-bauth">Anupama Rao</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Provincializing Europe</span><span class="sw-bauth">Dipesh Chakrabarty — the hardest intellectual challenge to Western frameworks</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sw-dtitle">Philosophy of Ethics & Action</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">Ethics</span><span class="sw-bauth">Aristotle — the Nicomachean Ethics in full</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Examined Life</span><span class="sw-bauth">Robert Nozick — philosophy as personal practice</span></li>
+            <li class="sw-book"><span class="sw-btitle">Human, All Too Human</span><span class="sw-bauth">Friedrich Nietzsche — read carefully, not triumphantly</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Sovereignty of Good</span><span class="sw-bauth">Iris Murdoch — morality against the ego</span></li>
+            <li class="sw-book"><span class="sw-btitle">Sources of the Self</span><span class="sw-bauth">Charles Taylor — the making of modern identity</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Ethics of Care</span><span class="sw-bauth">Nel Noddings — essential for aging and health policy</span></li>
+            <li class="sw-book"><span class="sw-btitle">Dependent Rational Animals</span><span class="sw-bauth">Alasdair MacIntyre — vulnerability, dependency, institutions</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sw-dtitle">The Deepest Literature</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Magic Mountain</span><span class="sw-bauth">Thomas Mann — illness, time, ideology</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Middlemarch</span><span class="sw-bauth">George Eliot — the finest novel about idealism meeting reality</span></li>
+            <li class="sw-book"><span class="sw-btitle">The Trial</span><span class="sw-bauth">Franz Kafka — bureaucracy as existential condition</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Doctor Zhivago</span><span class="sw-bauth">Boris Pasternak — revolution and its human cost</span></li>
+            <li class="sw-book"><span class="sw-btitle">Midnight's Children</span><span class="sw-bauth">Salman Rushdie — India's birth as myth and reality</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Malgudi Days</span><span class="sw-bauth">R.K. Narayan — ordinary India, permanently true</span></li>
+            <li class="sw-book"><span class="sw-btitle">Tamas</span><span class="sw-bauth">Bhisham Sahni — Partition as institutional failure</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Remains of the Day</span><span class="sw-bauth">Kazuo Ishiguro — the tragedy of misplaced loyalty</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sw-dtitle">The Deepest History</div>
+          <ul class="sw-bklist">
+            <li class="sw-book star"><span class="sw-btitle">The Peasant and the Raj</span><span class="sw-bauth">Eric Stokes — colonial land systems and resistance</span></li>
+            <li class="sw-book"><span class="sw-btitle">An Era of Darkness</span><span class="sw-bauth">Shashi Tharoor — economic history of colonialism</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Great Transformation</span><span class="sw-bauth">Karl Polanyi — markets, society, and the state</span></li>
+            <li class="sw-book"><span class="sw-btitle">A People's History of the United States</span><span class="sw-bauth">Howard Zinn — history from below</span></li>
+            <li class="sw-book star"><span class="sw-btitle">Late Victorian Holocausts</span><span class="sw-bauth">Mike Davis — colonialism and famine as policy</span></li>
+            <li class="sw-book"><span class="sw-btitle">Guns, Germs and Steel</span><span class="sw-bauth">Jared Diamond — read critically, know its limits</span></li>
+            <li class="sw-book star"><span class="sw-btitle">The Origins of Totalitarianism</span><span class="sw-bauth">Hannah Arendt — the most important political warning ever written</span></li>
+          </ul>
+        </div>
+      </div>
 
-        // Menu functions
-        function openMenu() {
-            document.getElementById('menuOverlay').classList.add('active');
-        }
+      <div class="sw-maxim" style="margin-top:3rem">
+        <p>
+          The v2 curriculum made you broadly capable.<br>
+          The v3 curriculum makes you genuinely formidable.<br><br>
+          But there is a v4. It has no syllabus.<br>
+          It is the problems you are the first person to solve.<br>
+          The institutions that don't yet exist.<br>
+          The analysis that hasn't been written.<br>
+          The policy that nobody has had the courage to propose.<br><br>
+          That is where you are going.<br>
+          Everything before it is preparation.
+        </p>
+      </div>
+    </div>
 
-        function closeMenu() {
-            document.getElementById('menuOverlay').classList.remove('active');
-        }
+  </div>
+  <!-- END BEYOND V2 -->
 
-        function closeMenuOnOverlay(event) {
-            if (event.target.id === 'menuOverlay') {
-                closeMenu();
-            }
-        }
+</div>
 
-        function navigateTo(category) {
-            closeMenu();
-            document.getElementById('homepage').style.display = 'none';
-            
-            const pages = document.querySelectorAll('.category-page');
-            pages.forEach(page => page.classList.remove('active'));
-            
-            setTimeout(() => {
-                document.getElementById(category + '-page').classList.add('active');
-                window.scrollTo(0, 0);
-            }, 400);
-        }
-
-        function navigateHome() {
-            const pages = document.querySelectorAll('.category-page');
-            pages.forEach(page => page.classList.remove('active'));
-            
-            document.getElementById('homepage').style.display = 'flex';
-            window.scrollTo(0, 0);
-        }
-    </script>
+<script>
+const cursor=document.getElementById('cursor');
+const pColors=['#f8f8f6','#b8956a','#8fa8c8','#9ab88a'];
+let frame=0;
+document.addEventListener('mousemove',e=>{
+  cursor.style.left=(e.clientX-10)+'px';cursor.style.top=(e.clientY-10)+'px';
+  frame++;if(frame%3===0){const p=document.createElement('div');p.className='particle';p.style.cssText='left:'+(e.clientX-1.5)+'px;top:'+(e.clientY-1.5)+'px;background:'+pColors[frame%4];document.body.appendChild(p);setTimeout(()=>p.remove(),800);}
+});
+const PW='Ar@v1nda';let unlocked=false;
+function checkPw(){
+  const v=document.getElementById('pwInput').value,err=document.getElementById('pwError');
+  if(v===PW){unlocked=true;document.getElementById('pwGate').classList.add('hidden');const sw=document.getElementById('sw-page');sw.style.display='block';sw.classList.add('active');document.getElementById('pwInput').value='';loadChecks();}
+  else{err.classList.add('show');document.getElementById('pwInput').value='';setTimeout(()=>err.classList.remove('show'),1800);}
+}
+function navTo(page){
+  document.getElementById('homepage').style.display='none';
+  document.querySelectorAll('.cat-page').forEach(p=>{p.classList.remove('active');p.style.display='';});
+  const sw=document.getElementById('sw-page');sw.classList.remove('active');sw.style.display='none';
+  if(page==='stewardship'){closeMenu();if(unlocked){sw.style.display='block';sw.classList.add('active');loadChecks();}else{document.getElementById('pwGate').classList.remove('hidden');setTimeout(()=>document.getElementById('pwInput').focus(),100);}window.scrollTo(0,0);return;}
+  const el=document.getElementById(page+'-page');if(el){el.style.display='block';el.classList.add('active');}
+  closeMenu();window.scrollTo(0,0);
+}
+function navHome(){
+  document.getElementById('homepage').style.display='flex';
+  document.querySelectorAll('.cat-page').forEach(p=>{p.classList.remove('active');p.style.display='';});
+  const sw=document.getElementById('sw-page');sw.classList.remove('active');sw.style.display='none';
+  document.getElementById('pwGate').classList.add('hidden');
+}
+function openMenu(){const o=document.getElementById('menuOverlay');o.classList.add('active');o.querySelectorAll('.menu-items li').forEach(li=>{li.style.animation='none';li.offsetHeight;li.style.animation='';});}
+function closeMenu(){document.getElementById('menuOverlay').classList.remove('active');}
+function closeMenuOnOverlay(e){if(e.target===document.getElementById('menuOverlay'))closeMenu();}
+function showWork(s){['ph','pol','dat'].forEach(x=>{const el=document.getElementById('work-'+x);if(el)el.style.display=x===s?'block':'none';});}
+function showOther(s){['film','fic','phi'].forEach(x=>{const el=document.getElementById('other-'+x);if(el)el.style.display=x===s?'block':'none';});}
+function swTab(name,btn){
+  document.querySelectorAll('.sw-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.sw-panel').forEach(function(p){p.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  var el=document.getElementById('sw-'+name);
+  if(el) el.classList.add('active');
+}
+function swSub(group,name,btn){
+  var panelMap={r:'sw-reading',p:'sw-practice',v3:'sw-v3'};
+  var panelId=panelMap[group]||('sw-'+group);
+  var panel=document.getElementById(panelId);
+  if(!panel) return;
+  panel.querySelectorAll('.sw-stab').forEach(function(t){t.classList.remove('active');});
+  panel.querySelectorAll('.sw-spanel').forEach(function(p){p.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  var el=document.getElementById(group+'-'+name);
+  if(el) el.classList.add('active');
+}
+const STORE='sw_v2';
+function loadChecks(){
+  try{const saved=JSON.parse(sessionStorage.getItem(STORE)||'{}');document.querySelectorAll('#sw-page .sw-cli').forEach((item,i)=>{if(saved[i]){item.querySelector('.sw-cb').classList.add('checked');item.querySelector('.sw-clt').classList.add('done');}});updateProg();}catch(e){}
+}
+function saveChecks(){
+  const s={};document.querySelectorAll('#sw-page .sw-cli').forEach((item,i)=>{s[i]=item.querySelector('.sw-cb').classList.contains('checked');});
+  try{sessionStorage.setItem(STORE,JSON.stringify(s));}catch(e){}
+}
+function toggle(item){
+  item.querySelector('.sw-cb').classList.toggle('checked');
+  item.querySelector('.sw-clt').classList.toggle('done');
+  saveChecks();updateProg();
+}
+function updateProg(){
+  const all=document.querySelectorAll('#sw-page .sw-cli').length;
+  const done=document.querySelectorAll('#sw-page .sw-cb.checked').length;
+  const pct=all?Math.round(done/all*100):0;
+  const f=document.getElementById('masterProg'),l=document.getElementById('masterPct');
+  if(f)f.style.width=pct+'%';if(l)l.textContent=pct+'%';
+}
+</script>
 </body>
 </html>
